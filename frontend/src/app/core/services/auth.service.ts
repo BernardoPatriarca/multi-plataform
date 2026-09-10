@@ -6,9 +6,8 @@ import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth.mod
 import { Usuario } from '../models/usuario.model';
 
 /**
- * O token JWT nunca fica acessivel via JavaScript: ele viaja em um cookie
- * HttpOnly definido pelo backend (imune a roubo via XSS). Aqui guardamos
- * apenas uma flag de sessao e os dados nao sensiveis do usuario para exibicao.
+ * O token JWT viaja em cookie HttpOnly definido pelo backend, nunca acessivel
+ * via JavaScript. Aqui ficam so a flag de sessao e os dados de exibicao.
  */
 const SESSION_KEY = 'sistema_sessao_ativa';
 const USER_KEY = 'sistema_usuario';

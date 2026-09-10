@@ -46,10 +46,7 @@ public class AuthService {
         return UsuarioResponse.fromEntity(salvo);
     }
 
-    /**
-     * Retorna o LoginResponse com o token preenchido; o controller e responsavel
-     * por transportar o token via cookie HttpOnly e nunca no corpo da resposta.
-     */
+    /** Retorna o token preenchido; cabe ao controller envia-lo em cookie HttpOnly. */
     public LoginResponse login(LoginRequest request) {
         if (loginAttemptService.isBlocked(request.getLogin())) {
             throw new BusinessException("Muitas tentativas de login. Tente novamente em alguns minutos.");

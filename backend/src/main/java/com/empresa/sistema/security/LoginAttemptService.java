@@ -7,9 +7,9 @@ import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bloqueio de forca bruta em memoria: apos MAX_ATTEMPTS falhas consecutivas
- * para o mesmo login, novas tentativas ficam bloqueadas por BLOCK_DURATION.
- * Escopo por instancia da aplicacao (suficiente para o tamanho deste sistema).
+ * Bloqueio de forca bruta em memoria: apos MAX_ATTEMPTS falhas consecutivas no
+ * mesmo login, novas tentativas ficam bloqueadas por BLOCK_DURATION.
+ * O escopo e por instancia da aplicacao.
  */
 @Service
 public class LoginAttemptService {

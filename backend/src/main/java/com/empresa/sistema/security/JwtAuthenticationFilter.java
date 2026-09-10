@@ -56,9 +56,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * O cookie HttpOnly "access_token" e a fonte primaria (uso normal do frontend web/mobile).
-     * O header Authorization: Bearer continua aceito como alternativa para chamadas diretas a API
-     * (Postman, scripts, integracoes) que nao mantem cookies.
+     * Cookie HttpOnly "access_token" e a fonte primaria; o header Authorization: Bearer
+     * atende chamadas diretas a API (Postman, scripts) que nao mantem cookies.
      */
     private String extractToken(HttpServletRequest request) {
         if (request.getCookies() != null) {

@@ -7,8 +7,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  logOutOutline, peopleOutline, chevronForwardOutline, personCircleOutline,
-  checkmarkCircleOutline, sparklesOutline, cubeOutline, walletOutline,
+  logOutOutline, peopleOutline, chevronForwardOutline, cubeOutline, walletOutline,
   moonOutline, sunnyOutline, barChartOutline, alertCircleOutline, timeOutline
 } from 'ionicons/icons';
 import { AuthService } from '../../core/services/auth.service';
@@ -79,8 +78,7 @@ export class HomePage implements OnInit {
 
   constructor() {
     addIcons({
-      logOutOutline, peopleOutline, chevronForwardOutline, personCircleOutline,
-      checkmarkCircleOutline, sparklesOutline, cubeOutline, walletOutline,
+      logOutOutline, peopleOutline, chevronForwardOutline, cubeOutline, walletOutline,
       moonOutline, sunnyOutline, barChartOutline, alertCircleOutline, timeOutline
     });
   }

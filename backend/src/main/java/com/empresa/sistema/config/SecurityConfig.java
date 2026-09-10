@@ -74,9 +74,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // CSRF classico (baseado em cookie de sessao) nao se aplica aqui: a API e stateless,
-                // o cookie do token e SameSite=Strict (bloqueado em navegacoes/requisicoes cross-site)
-                // e o corpo das requisicoes e JSON (nao pode ser forjado por um <form> comum).
+                // CSRF nao se aplica: API stateless, cookie SameSite=Strict e corpo sempre JSON.
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
