@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
     <ion-title>Estoque</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="toggleTheme()">
@@ -10,12 +10,12 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar class="hero-toolbar">
+  <ion-toolbar class="subbar">
     <ion-searchbar
       [formControl]="searchControl"
       placeholder="Buscar por nome ou codigo"
       debounce="0"
-      class="custom-searchbar"
+      class="app-searchbar"
     ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
@@ -39,9 +39,9 @@
   </div>
 
   <div class="produtos-grid" *ngIf="!loading && produtos.length > 0">
-    <div class="produto-card fade-in-item" *ngFor="let produto of produtos">
+    <article class="card produto-card fade-in-item" *ngFor="let produto of produtos">
       <div class="produto-card-top">
-        <div class="produto-icon" [class.inactive]="!produto.ativo">
+        <div class="icon-tile tone-teal produto-icon" [class.inactive]="!produto.ativo">
           <ion-icon name="cube-outline"></ion-icon>
         </div>
         <div class="produto-main-info">
@@ -85,9 +85,9 @@
         </div>
       </div>
 
-      <div class="produto-card-actions">
+      <div class="card-actions">
         <ion-button fill="clear" size="small" (click)="openForm(produto)">
-          <ion-icon name="create-outline" slot="start" color="primary"></ion-icon>
+          <ion-icon name="create-outline" slot="start"></ion-icon>
           Editar
         </ion-button>
         <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(produto)">
@@ -95,7 +95,7 @@
           Excluir
         </ion-button>
       </div>
-    </div>
+    </article>
   </div>
 
   <div class="pagination" *ngIf="!loading && totalPages > 1">
@@ -109,7 +109,7 @@
   </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="openForm(null)" class="gradient-fab">
+    <ion-fab-button (click)="openForm(null)" class="app-fab">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

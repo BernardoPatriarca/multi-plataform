@@ -11,7 +11,7 @@ interface Segmento {
   dashoffset: number;
 }
 
-const PALETA = ['#3b82f6', '#06b6d4', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899'];
+const PALETA = ['#4f46e5', '#0e9384', '#7c3aed', '#0284c7', '#d97706', '#be185d', '#12a150', '#64748b'];
 
 @Component({
   selector: 'app-categoria-donut',

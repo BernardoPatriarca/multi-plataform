@@ -1,58 +1,30 @@
-.hero-toolbar {
-  --background: #2563eb;
-  --color: #fff;
-}
-
-.custom-searchbar {
-  --background: rgba(255, 255, 255, 0.16);
-  --color: #fff;
-  --placeholder-color: rgba(255, 255, 255, 0.75);
-  --icon-color: #fff;
-  --border-radius: 12px;
-}
-
-.list-summary {
-  padding: 14px 16px 4px;
-  font-size: 0.8rem;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.loading-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 64px 0;
-}
-
 .usuarios-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 8px 16px 96px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--app-space-3);
+  padding: var(--app-space-2) var(--app-space-4) 96px;
 }
 
 .usuario-card {
-  background: var(--app-gradient-card);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-md);
-  padding: 16px;
+  padding: var(--app-space-4);
+  display: flex;
+  flex-direction: column;
 }
 
 .usuario-card-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--app-space-3);
 }
 
 .avatar-initials {
-  width: 48px;
-  height: 48px;
-  font-size: 1rem;
+  width: 40px;
+  height: 40px;
+  font-size: 0.875rem;
 
   &.inactive {
-    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    background: var(--app-surface-sunken);
+    color: var(--app-text-subtle);
   }
 }
 
@@ -63,7 +35,7 @@
 
 .usuario-main-info h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -72,8 +44,8 @@
 
 .login-line {
   margin: 2px 0 0;
-  font-size: 0.8rem;
-  color: var(--ion-color-medium);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
   display: flex;
   align-items: center;
   gap: 3px;
@@ -83,53 +55,56 @@
   font-size: 13px;
 }
 
-.status-badge {
-  flex-shrink: 0;
-  font-weight: 600;
-  border-radius: 8px;
-}
-
 .usuario-card-details {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--ion-color-light-shade, #e5e7eb);
+  margin-top: var(--app-space-3);
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--app-space-2);
+  flex: 1;
 }
 
 .detail-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--ion-color-medium);
+  gap: var(--app-space-2);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+  min-width: 0;
+}
+
+.detail-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .detail-row ion-icon {
   font-size: 15px;
-  color: var(--ion-color-primary);
+  color: var(--app-text-subtle);
   flex-shrink: 0;
 }
 
-.usuario-card-actions {
+.card-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
-  margin-top: 8px;
+  gap: var(--app-space-1);
+  margin: var(--app-space-3) -8px calc(var(--app-space-2) * -1) 0;
 }
 
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 0 24px;
-  color: var(--ion-color-medium);
-  font-size: 0.9rem;
+.card-actions ion-button {
+  --color: var(--app-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
-.gradient-fab {
-  --background: var(--app-gradient-primary);
-  --box-shadow: var(--app-shadow-glow);
+.card-actions ion-button:hover {
+  --color: var(--ion-color-primary);
+}
+
+.card-actions ion-button[color="danger"]:hover {
+  --color: var(--ion-color-danger);
 }

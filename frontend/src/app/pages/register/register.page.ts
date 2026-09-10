@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
+  IonContent, IonItem, IonInput, IonButton,
   IonIcon, IonSpinner, ToastController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -23,7 +23,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
   styleUrls: ['./register.page.scss'],
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
-    IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
+    IonContent, IonItem, IonInput, IonButton,
     IonIcon, IonSpinner
   ]
 })

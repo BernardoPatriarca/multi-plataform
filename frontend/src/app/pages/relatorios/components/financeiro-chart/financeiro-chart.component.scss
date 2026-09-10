@@ -1,5 +1,7 @@
 .chart-wrap {
-  padding: 8px 4px 0;
+  padding: var(--app-space-2) 0 0;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .chart-svg {
@@ -10,13 +12,12 @@
 }
 
 .grid-line {
-  stroke: var(--ion-color-light-shade, #e5e7eb);
+  stroke: var(--app-border);
   stroke-width: 1;
-  stroke-dasharray: 4 4;
 }
 
 .bar {
-  transition: y 0.35s ease, height 0.35s ease;
+  transition: y 0.35s var(--app-ease), height 0.35s var(--app-ease);
 }
 
 .bar.receita {
@@ -29,28 +30,28 @@
 
 .axis-label {
   font-size: 11px;
-  fill: var(--ion-color-medium);
+  fill: var(--app-text-muted);
 }
 
 .chart-legend {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: var(--ion-color-medium);
+  gap: var(--app-space-5);
+  margin-top: var(--app-space-3);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--app-space-2);
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--app-radius-pill);
   display: inline-block;
 }
 
@@ -58,8 +59,8 @@
 .dot.despesa { background: var(--ion-color-danger); }
 
 .empty-chart {
-  padding: 32px 16px;
+  padding: var(--app-space-6) var(--app-space-4);
   text-align: center;
-  color: var(--ion-color-medium);
-  font-size: 0.85rem;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
 }

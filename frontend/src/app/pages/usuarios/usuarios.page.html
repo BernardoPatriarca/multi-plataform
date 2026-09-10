@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
     <ion-title>Usuarios</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="toggleTheme()">
@@ -10,12 +10,12 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar class="hero-toolbar">
+  <ion-toolbar class="subbar">
     <ion-searchbar
       [formControl]="searchControl"
       placeholder="Buscar por nome ou login"
       debounce="0"
-      class="custom-searchbar"
+      class="app-searchbar"
     ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
@@ -39,7 +39,7 @@
   </div>
 
   <div class="usuarios-grid" *ngIf="!loading && usuarios.length > 0">
-    <div class="usuario-card fade-in-item" *ngFor="let usuario of usuarios">
+    <article class="card usuario-card fade-in-item" *ngFor="let usuario of usuarios">
       <div class="usuario-card-top">
         <div class="avatar-initials" [class.inactive]="!usuario.ativo">{{ iniciais(usuario.nome) }}</div>
         <div class="usuario-main-info">
@@ -66,9 +66,9 @@
         </div>
       </div>
 
-      <div class="usuario-card-actions">
+      <div class="card-actions">
         <ion-button fill="clear" size="small" (click)="openForm(usuario)">
-          <ion-icon name="create-outline" slot="start" color="primary"></ion-icon>
+          <ion-icon name="create-outline" slot="start"></ion-icon>
           Editar
         </ion-button>
         <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(usuario)">
@@ -76,7 +76,7 @@
           Excluir
         </ion-button>
       </div>
-    </div>
+    </article>
   </div>
 
   <div class="pagination" *ngIf="!loading && totalPages > 1">
@@ -90,7 +90,7 @@
   </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="openForm(null)" class="gradient-fab">
+    <ion-fab-button (click)="openForm(null)" class="app-fab">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

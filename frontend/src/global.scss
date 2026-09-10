@@ -14,14 +14,243 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+body {
+  font-feature-settings: "cv11", "ss01";
+}
+
 ion-content {
   --background: var(--ion-background-color);
 }
 
-/* O autofill do navegador/gerenciador de senhas forca fundo branco por padrao,
-   quebrando o tema escuro. O input real do ion-input fica em Shadow DOM, entao
-   o override precisa mirar na parte exposta (::part(native)) em vez do seletor
-   "input" comum, que nao atravessa a shadow boundary. */
+/* ===== Tipografia ===== */
+
+h1, h2, h3, h4 {
+  color: var(--app-text);
+  letter-spacing: -0.011em;
+}
+
+/* Valores monetarios e contadores alinham melhor com algarismos de largura fixa. */
+.numeric {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.section-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  margin: 0 0 var(--app-space-3);
+  letter-spacing: 0.01em;
+}
+
+/* ===== Cabecalho ===== */
+
+ion-header.app-header ion-toolbar {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --border-width: 0;
+  --min-height: 56px;
+}
+
+ion-header.app-header {
+  border-bottom: 1px solid var(--app-border);
+}
+
+ion-header.app-header ion-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  padding-inline: var(--app-space-4);
+}
+
+ion-header.app-header ion-button {
+  --color: var(--app-text-muted);
+  --border-radius: var(--app-radius-sm);
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+ion-header.app-header ion-button:hover {
+  --color: var(--ion-color-primary);
+}
+
+/* Barra secundaria (busca/filtros) do cabecalho. */
+ion-header.app-header ion-toolbar.subbar {
+  --min-height: 0;
+  padding-bottom: var(--app-space-2);
+}
+
+.app-searchbar {
+  --background: var(--app-surface-sunken);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-subtle);
+  --icon-color: var(--app-text-subtle);
+  --box-shadow: none;
+  --border-radius: var(--app-radius-sm);
+  padding-inline: var(--app-space-4);
+  padding-block: 0;
+}
+
+/* ===== Superficies ===== */
+
+.card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-xs);
+}
+
+.card-interactive {
+  cursor: pointer;
+  transition: border-color var(--app-transition), box-shadow var(--app-transition), transform var(--app-transition);
+}
+
+.card-interactive:hover {
+  border-color: var(--app-border-strong);
+  box-shadow: var(--app-shadow-md);
+}
+
+.card-interactive:active {
+  transform: scale(0.995);
+}
+
+/* Bloco de icone quadrado usado em cartoes, listas e menus. */
+.icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--app-radius-md);
+  background: var(--app-accent-soft);
+  color: var(--ion-color-primary);
+  flex-shrink: 0;
+}
+
+.icon-tile.tone-teal { background: rgba(var(--ion-color-secondary-rgb), 0.1); color: var(--ion-color-secondary); }
+.icon-tile.tone-violet { background: rgba(var(--ion-color-tertiary-rgb), 0.1); color: var(--ion-color-tertiary); }
+.icon-tile.tone-green { background: rgba(var(--ion-color-success-rgb), 0.1); color: var(--ion-color-success); }
+.icon-tile.tone-red { background: rgba(var(--ion-color-danger-rgb), 0.1); color: var(--ion-color-danger); }
+.icon-tile.tone-amber { background: rgba(var(--ion-color-warning-rgb), 0.12); color: var(--ion-color-warning); }
+.icon-tile.tone-muted { background: var(--app-surface-sunken); color: var(--app-text-subtle); }
+
+/* ===== Componentes de dados ===== */
+
+.data-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+}
+
+.data-value {
+  font-size: 1.375rem;
+  font-weight: 650;
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  margin: 2px 0 0;
+}
+
+.list-summary {
+  padding: var(--app-space-4) var(--app-space-4) var(--app-space-2);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
+.loading-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 0;
+  color: var(--ion-color-primary);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  padding: var(--app-space-2) 0 var(--app-space-6);
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+}
+
+.pagination ion-button {
+  --color: var(--app-text-muted);
+  --border-radius: var(--app-radius-sm);
+}
+
+/* ===== Formularios ===== */
+
+/* O atributo fill="outline" do ion-item e ignorado quando o ion-input usa a
+   sintaxe moderna (label proprio, sem ion-label), entao a borda do campo e
+   desenhada aqui e a linha inferior padrao do item e desligada. */
+ion-item.form-field {
+  --background: var(--app-surface);
+  --border-width: 0;
+  --inner-border-width: 0;
+  --highlight-height: 0;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  --min-height: 56px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-md);
+  margin-bottom: var(--app-space-3);
+  transition: border-color var(--app-transition), box-shadow var(--app-transition);
+}
+
+ion-item.form-field:focus-within {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+ion-item.form-field ion-icon[slot="start"] {
+  color: var(--app-text-subtle);
+  font-size: 18px;
+  margin-inline-end: 10px;
+}
+
+.form-error {
+  color: var(--ion-color-danger);
+  font-size: 0.8125rem;
+  margin: -6px 0 var(--app-space-3);
+  padding-inline: var(--app-space-1);
+}
+
+.form-error.banner {
+  background: rgba(var(--ion-color-danger-rgb), 0.09);
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.2);
+  border-radius: var(--app-radius-md);
+  padding: 10px 12px;
+  margin: var(--app-space-4) 0 0;
+}
+
+.field-group-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-subtle);
+  margin: var(--app-space-5) 0 var(--app-space-3);
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.btn-primary {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --background-activated: var(--ion-color-primary-shade);
+  --border-radius: var(--app-radius-md);
+  --box-shadow: none;
+  height: 46px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* O autofill do navegador forca fundo branco por padrao, quebrando o tema
+   escuro. O input real fica em Shadow DOM, entao o override precisa mirar
+   em ::part(native) em vez do seletor "input" comum. */
 ion-input::part(native):-webkit-autofill,
 input:-webkit-autofill {
   -webkit-text-fill-color: var(--ion-text-color);
@@ -30,122 +259,184 @@ input:-webkit-autofill {
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/* ion-segment calcula a cor do texto nao selecionado a partir de uma escala
-   de tons que nao foi definida para o nosso tema escuro customizado, deixando
-   o texto quase invisivel. Aqui fixamos cores explicitas para os dois estados. */
-ion-segment-button {
-  --color: var(--ion-color-medium);
-  --color-checked: var(--ion-color-primary);
-  font-weight: 600;
+/* ion-segment deriva a cor do texto nao selecionado de uma escala que nao
+   existe no tema escuro customizado, deixando o texto quase invisivel. */
+ion-segment {
+  --background: var(--app-surface-sunken);
+  border-radius: var(--app-radius-md);
+  padding: 3px;
 }
 
-/* ===== Transicao de tema ===== */
-body,
-ion-content,
-ion-toolbar,
-ion-tab-bar {
-  transition: background-color 0.25s ease, color 0.25s ease;
+ion-segment-button {
+  --color: var(--app-text-muted);
+  --color-checked: var(--app-text);
+  --background-checked: var(--app-surface);
+  --border-radius: var(--app-radius-sm);
+  --indicator-box-shadow: var(--app-shadow-xs);
+  --indicator-color: var(--app-surface);
+  min-height: 34px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ===== Modais ===== */
+
+ion-modal ion-header ion-toolbar {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --border-width: 0;
+}
+
+ion-modal ion-header {
+  border-bottom: 1px solid var(--app-border);
+}
+
+ion-modal ion-content {
+  --background: var(--app-surface);
+}
+
+/* ===== Botao flutuante ===== */
+
+.app-fab {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --box-shadow: 0 6px 16px rgba(var(--ion-color-primary-rgb), 0.32);
+  --color: #fff;
 }
 
 /* ===== Auth (login/register) ===== */
 
 .auth-page {
-  --background: var(--app-gradient-hero);
+  --background: var(--app-surface-sunken);
 }
 
-.auth-page::part(background) {
-  background: var(--app-gradient-hero);
-}
-
-.auth-card {
-  max-width: 440px;
-  margin: 0 auto;
-  border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-lg);
-  background: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(20px);
-  overflow: hidden;
-  animation: rise-in 0.5s ease both;
-}
-
-body.dark .auth-card {
-  background: rgba(23, 17, 48, 0.92);
-}
-
-.brand-logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: var(--app-gradient-primary);
+.auth-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 12px;
-  box-shadow: var(--app-shadow-glow);
+  min-height: 100%;
+  padding: var(--app-space-6) var(--app-space-4);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-md);
+  padding: var(--app-space-6) var(--app-space-5);
+  animation: rise-in 0.35s var(--app-ease) both;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: var(--app-space-6);
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--app-radius-md);
+  background: var(--ion-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--app-space-4);
 }
 
 .brand-logo ion-icon {
-  font-size: 32px;
+  font-size: 22px;
   color: #fff;
 }
 
 .brand-title {
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 650;
   letter-spacing: -0.02em;
+  margin: 0 0 var(--app-space-1);
 }
 
-/* ===== Utilitarios gerais ===== */
-
-.form-error {
-  color: var(--ion-color-danger);
-  font-size: 0.8rem;
-  padding: 4px 12px 0;
+.brand-subtitle {
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
 }
+
+.switch-link {
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+  margin-top: var(--app-space-5);
+}
+
+.switch-link a {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch-link a:hover {
+  text-decoration: underline;
+}
+
+/* ===== Estados ===== */
 
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 56px 16px;
-  color: var(--ion-color-medium);
+  padding: 64px var(--app-space-4);
+  color: var(--app-text-muted);
   text-align: center;
-  gap: 8px;
+  gap: var(--app-space-3);
 }
 
 .empty-state ion-icon {
-  font-size: 52px;
-  opacity: 0.5;
+  font-size: 40px;
+  color: var(--app-text-subtle);
 }
 
-.gradient-text {
-  background: var(--app-gradient-primary);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.empty-state p {
+  margin: 0;
+  font-size: 0.9375rem;
 }
 
-.glass-surface {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+/* Badges tonais: fundo suave derivado da propria cor do ion-badge
+   (--ion-color-base-rgb), em vez do preenchimento solido padrao. */
+.status-badge {
+  background: rgba(var(--ion-color-base-rgb, var(--ion-color-medium-rgb)), 0.13);
+  color: var(--ion-color-base, var(--ion-color-medium));
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  border-radius: var(--app-radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 .avatar-initials {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  font-weight: 700;
-  color: #fff;
-  background: var(--app-gradient-primary);
+  border-radius: var(--app-radius-pill);
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  background: var(--app-accent-soft);
   flex-shrink: 0;
 }
+
+/* ===== Movimento ===== */
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -154,29 +445,43 @@ body.dark .auth-card {
 }
 
 .fade-in-item {
-  animation: rise-in 0.35s ease both;
+  animation: rise-in 0.28s var(--app-ease) both;
+}
+
+body,
+ion-content,
+ion-toolbar,
+ion-tab-bar {
+  transition: background-color var(--app-transition), color var(--app-transition);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ===== Layout responsivo (desktop/web) =====
-   Em telas largas (navegador/desktop), o conteudo passa a ficar centralizado
-   com largura maxima, como num site comum, em vez de esticar de ponta a ponta.
-   No mobile (abaixo do breakpoint) nada muda: continua ocupando a tela toda. */
+   Em telas largas o conteudo fica centralizado com largura maxima; no mobile
+   nada muda e continua ocupando a tela toda. */
 @media (min-width: 768px) {
   ion-content::part(scroll) {
-    max-width: 1000px;
+    max-width: var(--app-content-width);
     margin-left: auto;
     margin-right: auto;
   }
 
-  ion-toolbar {
-    --padding-start: max(16px, calc((100% - 1000px) / 2));
-    --padding-end: max(16px, calc((100% - 1000px) / 2));
+  ion-header.app-header ion-toolbar {
+    --padding-start: max(0px, calc((100% - var(--app-content-width)) / 2));
+    --padding-end: max(0px, calc((100% - var(--app-content-width)) / 2));
   }
 
-  /* Modais deixam de ser tela cheia e passam a se comportar como uma janela
-     de dialogo centralizada, mais proximo do padrao de aplicacoes web/desktop.
-     "--height: auto" nao funciona aqui: sem uma altura definida, o ion-content
-     interno fica sem espaco para se expandir e o modal encolhe ate soh o cabecalho. */
+  /* Modais deixam de ser tela cheia e viram uma janela de dialogo centralizada.
+     "--height: auto" nao funciona: sem altura definida o ion-content interno
+     fica sem espaco e o modal encolhe ate so o cabecalho. */
   ion-modal {
     --width: 560px;
     --height: 85vh;
@@ -185,11 +490,10 @@ body.dark .auth-card {
     --box-shadow: var(--app-shadow-lg);
   }
 
-  /* A barra de abas tambem acompanha a largura centralizada do conteudo,
-     com cantos arredondados no topo para parecer uma dock flutuante. */
+  /* A barra de abas ocupa a largura toda, mas os botoes acompanham a coluna
+     central do conteudo. Centralizar com "margin: 0 auto" nao funciona aqui:
+     o ion-tab-bar nao tem largura propria e colapsa para zero. */
   ion-tab-bar {
-    max-width: 1000px;
-    margin: 0 auto;
-    border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
+    padding-inline: max(0px, calc((100% - var(--app-content-width)) / 2));
   }
 }

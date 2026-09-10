@@ -1,109 +1,157 @@
-/* Paleta de cores do sistema - moderna, com tons de ciano/azul/violeta */
+/* Design tokens do sistema: paleta neutra com um unico acento (indigo)
+   e cores semanticas para receita, despesa e alertas. */
 
 :root {
-  --ion-color-primary: #3b82f6;
-  --ion-color-primary-rgb: 59, 130, 246;
+  --ion-color-primary: #4f46e5;
+  --ion-color-primary-rgb: 79, 70, 229;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #2563eb;
-  --ion-color-primary-tint: #60a5fa;
+  --ion-color-primary-shade: #4338ca;
+  --ion-color-primary-tint: #6366f1;
 
-  --ion-color-secondary: #06b6d4;
-  --ion-color-secondary-rgb: 6, 182, 212;
+  --ion-color-secondary: #0e9384;
+  --ion-color-secondary-rgb: 14, 147, 132;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #0891b2;
-  --ion-color-secondary-tint: #22d3ee;
+  --ion-color-secondary-shade: #0c8175;
+  --ion-color-secondary-tint: #15b8a6;
 
-  --ion-color-tertiary: #8b5cf6;
-  --ion-color-tertiary-rgb: 139, 92, 246;
+  --ion-color-tertiary: #7c3aed;
+  --ion-color-tertiary-rgb: 124, 58, 237;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #7c3aed;
-  --ion-color-tertiary-tint: #a78bfa;
+  --ion-color-tertiary-shade: #6d28d9;
+  --ion-color-tertiary-tint: #8b5cf6;
 
-  --ion-color-success: #22c55e;
-  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-success: #12a150;
+  --ion-color-success-rgb: 18, 161, 80;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #1ead53;
-  --ion-color-success-tint: #38cb6e;
+  --ion-color-success-shade: #108e46;
+  --ion-color-success-tint: #16b95d;
 
-  --ion-color-warning: #f59e0b;
-  --ion-color-warning-rgb: 245, 158, 11;
-  --ion-color-warning-contrast: #1f2937;
-  --ion-color-warning-contrast-rgb: 31, 41, 55;
-  --ion-color-warning-shade: #d88b0a;
-  --ion-color-warning-tint: #f6a823;
+  --ion-color-warning: #d97706;
+  --ion-color-warning-rgb: 217, 119, 6;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #b45309;
+  --ion-color-warning-tint: #f59e0b;
 
-  --ion-color-danger: #ef4444;
-  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger: #d92d20;
+  --ion-color-danger-rgb: 217, 45, 32;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #d23c3c;
-  --ion-color-danger-tint: #f15757;
+  --ion-color-danger-shade: #b42318;
+  --ion-color-danger-tint: #ef4444;
 
-  --ion-color-medium: #6b7280;
-  --ion-color-medium-rgb: 107, 114, 128;
+  --ion-color-medium: #667085;
+  --ion-color-medium-rgb: 102, 112, 133;
   --ion-color-medium-contrast: #ffffff;
   --ion-color-medium-contrast-rgb: 255, 255, 255;
-  --ion-color-medium-shade: #5e6471;
-  --ion-color-medium-tint: #7a808d;
+  --ion-color-medium-shade: #5a6376;
+  --ion-color-medium-tint: #98a2b3;
 
-  --ion-color-light: #f3f4f6;
-  --ion-color-light-rgb: 243, 244, 246;
-  --ion-color-light-contrast: #1f2937;
-  --ion-color-light-contrast-rgb: 31, 41, 55;
-  --ion-color-light-shade: #d6d7d9;
-  --ion-color-light-tint: #f4f5f7;
+  --ion-color-light: #f2f4f7;
+  --ion-color-light-rgb: 242, 244, 247;
+  --ion-color-light-contrast: #101828;
+  --ion-color-light-contrast-rgb: 16, 24, 40;
+  --ion-color-light-shade: #e4e7ec;
+  --ion-color-light-tint: #f9fafb;
 
-  --ion-color-dark: #111827;
-  --ion-color-dark-rgb: 17, 24, 39;
+  --ion-color-dark: #101828;
+  --ion-color-dark-rgb: 16, 24, 40;
   --ion-color-dark-contrast: #ffffff;
   --ion-color-dark-contrast-rgb: 255, 255, 255;
-  --ion-color-dark-shade: #0f1522;
-  --ion-color-dark-tint: #29303d;
+  --ion-color-dark-shade: #0c111d;
+  --ion-color-dark-tint: #1d2939;
 
-  --ion-background-color: #f5f6fb;
+  --ion-background-color: #f7f8fa;
+  --ion-background-color-rgb: 247, 248, 250;
+  --ion-text-color: #101828;
+  --ion-text-color-rgb: 16, 24, 40;
   --ion-toolbar-background: #ffffff;
-  --ion-font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --ion-item-background: #ffffff;
+  --ion-border-color: #e4e7ec;
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  /* Design tokens - gradientes e superficies */
-  --app-gradient-primary: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
-  --app-gradient-hero: linear-gradient(160deg, #0e7490 0%, #2563eb 45%, #7c3aed 100%);
-  --app-gradient-cool: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-  --app-gradient-success: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
-  --app-gradient-card: linear-gradient(145deg, #ffffff 0%, #f7f7fd 100%);
+  /* Superficies */
+  --app-surface: #ffffff;
+  --app-surface-sunken: #f2f4f7;
+  --app-surface-hover: #f9fafb;
+  --app-border: #e4e7ec;
+  --app-border-strong: #d0d5dd;
+  --app-text: #101828;
+  --app-text-muted: #667085;
+  --app-text-subtle: #98a2b3;
+  --app-accent-soft: rgba(79, 70, 229, 0.09);
 
-  --app-shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
-  --app-shadow-md: 0 8px 24px rgba(30, 41, 59, 0.10);
-  --app-shadow-lg: 0 20px 45px rgba(30, 41, 59, 0.18);
-  --app-shadow-glow: 0 8px 30px rgba(59, 130, 246, 0.35);
+  /* Escala de espacamento */
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 24px;
+  --app-space-6: 32px;
 
-  --app-radius-sm: 12px;
-  --app-radius-md: 18px;
-  --app-radius-lg: 26px;
+  --app-radius-sm: 8px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 16px;
+  --app-radius-pill: 999px;
+
+  --app-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --app-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --app-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.07);
+  --app-shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+
+  --app-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --app-transition: 160ms var(--app-ease);
+
+  --app-content-width: 1120px;
 }
 
 /* Tema escuro - ativado via classe .dark no <body> (ThemeService) */
 body.dark {
-  --ion-background-color: #1a1730;
-  --ion-toolbar-background: #221f42;
-  --ion-item-background: #262247;
-  --ion-text-color: #f1f0f8;
-  --ion-border-color: #3a3560;
-  --ion-color-light: #2c2850;
-  --ion-color-light-rgb: 44, 40, 80;
-  --ion-color-light-contrast: #f1f0f8;
-  --ion-color-light-contrast-rgb: 241, 240, 248;
-  --ion-color-light-shade: #272349;
-  --ion-color-light-tint: #403a68;
-  --ion-color-medium: #a8a2c9;
-  --ion-color-medium-rgb: 168, 162, 201;
+  --ion-color-primary: #6366f1;
+  --ion-color-primary-rgb: 99, 102, 241;
+  --ion-color-primary-shade: #4f46e5;
+  --ion-color-primary-tint: #818cf8;
 
-  --app-gradient-card: linear-gradient(145deg, #262247 0%, #201c3f 100%);
-  --app-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --app-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --app-shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.45);
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-warning: #f59e0b;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-danger: #f04438;
+  --ion-color-danger-rgb: 240, 68, 56;
+
+  --ion-background-color: #0d0f14;
+  --ion-background-color-rgb: 13, 15, 20;
+  --ion-text-color: #e6e8ee;
+  --ion-text-color-rgb: 230, 232, 238;
+  --ion-toolbar-background: #14171f;
+  --ion-item-background: #14171f;
+  --ion-border-color: #262b36;
+
+  --ion-color-light: #1b1f28;
+  --ion-color-light-rgb: 27, 31, 40;
+  --ion-color-light-contrast: #e6e8ee;
+  --ion-color-light-contrast-rgb: 230, 232, 238;
+  --ion-color-light-shade: #262b36;
+  --ion-color-light-tint: #262b36;
+  --ion-color-medium: #98a2b3;
+  --ion-color-medium-rgb: 152, 162, 179;
+
+  --app-surface: #14171f;
+  --app-surface-sunken: #1b1f28;
+  --app-surface-hover: #1b1f28;
+  --app-border: #262b36;
+  --app-border-strong: #333a48;
+  --app-text: #e6e8ee;
+  --app-text-muted: #98a2b3;
+  --app-text-subtle: #6b7488;
+  --app-accent-soft: rgba(99, 102, 241, 0.16);
+
+  --app-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --app-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --app-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
 }

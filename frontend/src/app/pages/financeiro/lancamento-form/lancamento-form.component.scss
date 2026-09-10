@@ -1,37 +1,44 @@
-.form-toolbar {
-  --background: #047857;
-  --color: #fff;
-}
-
 .tipo-segment {
-  margin-bottom: 16px;
+  margin-bottom: var(--app-space-5);
 }
 
 .form-grid {
   padding: 0;
+  --ion-grid-column-padding: 0;
 }
 
-.section-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ion-color-medium);
-  margin: 20px 4px 8px;
+.form-grid ion-col {
+  padding-inline: 0;
+  padding-block: 0;
+}
 
-  &:first-of-type {
-    margin-top: 0;
+@media (min-width: 576px) {
+  .form-grid ion-row {
+    margin-inline: -6px;
+  }
+
+  .form-grid ion-col {
+    padding-inline: 6px;
   }
 }
 
-.form-error.banner {
-  background: rgba(239, 68, 68, 0.1);
-  border-radius: 10px;
-  padding: 10px;
-  margin-top: 16px;
+.toggle-field {
+  --background: var(--app-surface-sunken);
+  --border-width: 0;
+  --inner-border-width: 0;
+  --border-radius: var(--app-radius-md);
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  margin-top: var(--app-space-2);
+  font-size: 0.9375rem;
+}
+
+.toggle-field ion-icon[slot="start"] {
+  font-size: 18px;
+  margin-inline-end: 10px;
 }
 
 .submit-btn {
-  --background: var(--app-gradient-success);
-  --box-shadow: var(--app-shadow-glow);
-  font-weight: 600;
+  margin-top: var(--app-space-5);
+  margin-bottom: var(--app-space-4);
 }

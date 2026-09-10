@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
+  IonContent, IonItem, IonInput, IonButton,
   IonIcon, IonText, IonSpinner
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -17,7 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrls: ['./login.page.scss'],
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink,
-    IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
+    IonContent, IonItem, IonInput, IonButton,
     IonIcon, IonText, IonSpinner
   ]
 })

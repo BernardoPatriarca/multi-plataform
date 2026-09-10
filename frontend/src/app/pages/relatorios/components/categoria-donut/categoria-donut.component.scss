@@ -1,7 +1,7 @@
 .donut-wrap {
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: 148px;
+  height: 148px;
   margin: 0 auto;
 }
 
@@ -12,13 +12,11 @@
 }
 
 .donut-track {
-  stroke: var(--ion-color-light-shade, #e5e7eb);
-  opacity: 0.5;
+  stroke: var(--app-surface-sunken);
 }
 
 .donut-segment {
-  transition: stroke-dasharray 0.4s ease;
-  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s var(--app-ease);
 }
 
 .donut-center {
@@ -33,42 +31,43 @@
 }
 
 .donut-total {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--ion-text-color);
-  max-width: 92px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+  max-width: 96px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .donut-total-label {
-  font-size: 0.6rem;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  color: var(--app-text-muted);
+  margin-top: 2px;
 }
 
 .donut-legend {
   list-style: none;
-  margin: 16px 0 0;
+  margin: var(--app-space-5) 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--app-space-2);
 }
 
 .donut-legend li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
+  gap: var(--app-space-2);
+  font-size: 0.8125rem;
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--app-radius-pill);
   flex-shrink: 0;
 }
 
@@ -78,18 +77,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ion-text-color);
+  color: var(--app-text-muted);
 }
 
 .legend-value {
-  color: var(--ion-color-medium);
+  color: var(--app-text);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
 .empty-chart {
-  padding: 32px 16px;
+  padding: var(--app-space-6) var(--app-space-4);
   text-align: center;
-  color: var(--ion-color-medium);
-  font-size: 0.85rem;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
 }

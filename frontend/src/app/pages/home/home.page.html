@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
     <ion-title>Inicio</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="toggleTheme()">
@@ -13,66 +13,71 @@
 </ion-header>
 
 <ion-content>
-  <div class="hero">
-    <div class="hero-avatar">{{ iniciais || '?' }}</div>
-    <h1>Ola, {{ authService.currentUser()?.nome }} <ion-icon name="sparkles-outline"></ion-icon></h1>
-    <p>{{ authService.currentUser()?.email || authService.currentUser()?.login }}</p>
-  </div>
+  <div class="page">
+    <header class="greeting">
+      <div class="avatar-initials greeting-avatar">{{ iniciais || '?' }}</div>
+      <div class="greeting-text">
+        <h1>Ola, {{ authService.currentUser()?.nome }}</h1>
+        <p>{{ authService.currentUser()?.email || authService.currentUser()?.login }}</p>
+      </div>
+    </header>
 
-  <div class="dashboard-content">
-    <div class="stats-row">
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon"><ion-icon name="people-outline"></ion-icon></div>
+    <section class="stats-row">
+      <div class="card stat-card fade-in-item">
+        <div class="icon-tile stat-icon"><ion-icon name="people-outline"></ion-icon></div>
         <div class="stat-info">
-          <ion-skeleton-text *ngIf="totalUsuarios === null" animated style="width: 40px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="totalUsuarios !== null">{{ totalUsuarios }}</h2>
-          <p>Usuarios</p>
+          <p class="data-label">Usuarios</p>
+          <ion-skeleton-text *ngIf="totalUsuarios === null" animated style="width: 48px; height: 24px; margin-top: 4px;"></ion-skeleton-text>
+          <h2 *ngIf="totalUsuarios !== null" class="data-value">{{ totalUsuarios }}</h2>
         </div>
       </div>
 
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon estoque"><ion-icon name="cube-outline"></ion-icon></div>
+      <div class="card stat-card fade-in-item">
+        <div class="icon-tile tone-teal stat-icon"><ion-icon name="cube-outline"></ion-icon></div>
         <div class="stat-info">
-          <ion-skeleton-text *ngIf="totalProdutos === null" animated style="width: 40px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="totalProdutos !== null">{{ totalProdutos }}</h2>
-          <p>Produtos</p>
+          <p class="data-label">Produtos</p>
+          <ion-skeleton-text *ngIf="totalProdutos === null" animated style="width: 48px; height: 24px; margin-top: 4px;"></ion-skeleton-text>
+          <h2 *ngIf="totalProdutos !== null" class="data-value">{{ totalProdutos }}</h2>
         </div>
       </div>
 
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon financeiro"><ion-icon name="wallet-outline"></ion-icon></div>
+      <div class="card stat-card fade-in-item">
+        <div class="icon-tile tone-green stat-icon"><ion-icon name="wallet-outline"></ion-icon></div>
         <div class="stat-info">
-          <ion-skeleton-text *ngIf="saldoFinanceiro === null" animated style="width: 60px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="saldoFinanceiro !== null" class="saldo-value">{{ formatarMoeda(saldoFinanceiro) }}</h2>
-          <p>Saldo</p>
+          <p class="data-label">Saldo</p>
+          <ion-skeleton-text *ngIf="saldoFinanceiro === null" animated style="width: 80px; height: 24px; margin-top: 4px;"></ion-skeleton-text>
+          <h2 *ngIf="saldoFinanceiro !== null" class="data-value saldo-value">{{ formatarMoeda(saldoFinanceiro) }}</h2>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="alerts-row" *ngIf="(estoqueBaixo ?? 0) > 0 || (aVencer ?? 0) > 0">
-      <div class="alert-chip" *ngIf="(estoqueBaixo ?? 0) > 0" (click)="goTo('/tabs/relatorios')">
+    <section class="alerts-row" *ngIf="(estoqueBaixo ?? 0) > 0 || (aVencer ?? 0) > 0">
+      <button type="button" class="alert-chip" *ngIf="(estoqueBaixo ?? 0) > 0" (click)="goTo('/tabs/relatorios')">
         <ion-icon name="alert-circle-outline"></ion-icon>
         <span>{{ estoqueBaixo }} {{ estoqueBaixo === 1 ? 'produto' : 'produtos' }} com estoque baixo</span>
         <ion-icon name="chevron-forward-outline" class="chip-arrow"></ion-icon>
-      </div>
-      <div class="alert-chip prazo" *ngIf="(aVencer ?? 0) > 0" (click)="goTo('/tabs/financeiro')">
+      </button>
+      <button type="button" class="alert-chip prazo" *ngIf="(aVencer ?? 0) > 0" (click)="goTo('/tabs/financeiro')">
         <ion-icon name="time-outline"></ion-icon>
         <span>{{ aVencer }} {{ aVencer === 1 ? 'conta a vencer' : 'contas a vencer' }} em 7 dias</span>
         <ion-icon name="chevron-forward-outline" class="chip-arrow"></ion-icon>
-      </div>
-    </div>
+      </button>
+    </section>
 
-    <h3 class="section-title">Menu</h3>
-
-    <div class="menu-tile fade-in-item" *ngFor="let tile of menuTiles" [ngClass]="tile.classe" (click)="goTo(tile.rota)">
-      <div class="menu-tile-icon">
-        <ion-icon [name]="tile.icone"></ion-icon>
+    <section>
+      <h3 class="section-title">Modulos</h3>
+      <div class="menu-grid">
+        <div class="card card-interactive menu-tile fade-in-item" *ngFor="let tile of menuTiles" [ngClass]="tile.classe" (click)="goTo(tile.rota)">
+          <div class="icon-tile menu-tile-icon">
+            <ion-icon [name]="tile.icone"></ion-icon>
+          </div>
+          <div class="menu-tile-info">
+            <h3>{{ tile.titulo }}</h3>
+            <p>{{ tile.descricao }}</p>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="menu-tile-arrow"></ion-icon>
+        </div>
       </div>
-      <div class="menu-tile-info">
-        <h3>{{ tile.titulo }}</h3>
-        <p>{{ tile.descricao }}</p>
-      </div>
-      <ion-icon name="chevron-forward-outline" class="menu-tile-arrow"></ion-icon>
-    </div>
+    </section>
   </div>
 </ion-content>

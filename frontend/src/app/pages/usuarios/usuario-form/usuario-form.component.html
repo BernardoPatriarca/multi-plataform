@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="form-toolbar">
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
     <ion-title>{{ isEdit ? 'Editar usuario' : 'Novo usuario' }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="dismiss()">
@@ -11,30 +11,30 @@
 
 <ion-content class="ion-padding">
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <p class="section-label">Dados pessoais</p>
+    <p class="field-group-label">Dados pessoais</p>
 
-    <ion-item fill="outline" class="ion-margin-bottom">
-      <ion-icon name="id-card-outline" slot="start" color="medium"></ion-icon>
+    <ion-item fill="outline" class="form-field">
+      <ion-icon name="id-card-outline" slot="start"></ion-icon>
       <ion-input label="Nome" labelPlacement="floating" formControlName="nome" type="text" autocomplete="off"></ion-input>
     </ion-item>
     <div class="form-error" *ngIf="f.nome.touched && f.nome.invalid">Informe o nome.</div>
 
-    <ion-item fill="outline" class="ion-margin-top">
-      <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+    <ion-item fill="outline" class="form-field">
+      <ion-icon name="mail-outline" slot="start"></ion-icon>
       <ion-input label="Email" labelPlacement="floating" formControlName="email" type="email" autocomplete="off"></ion-input>
     </ion-item>
     <div class="form-error" *ngIf="f.email.touched && f.email.invalid">Email invalido.</div>
 
-    <p class="section-label">Acesso</p>
+    <p class="field-group-label">Acesso</p>
 
-    <ion-item fill="outline" class="ion-margin-bottom">
-      <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
+    <ion-item fill="outline" class="form-field">
+      <ion-icon name="person-outline" slot="start"></ion-icon>
       <ion-input label="Login" labelPlacement="floating" formControlName="login" type="text" autocomplete="off"></ion-input>
     </ion-item>
     <div class="form-error" *ngIf="f.login.touched && f.login.invalid">Informe o login.</div>
 
-    <ion-item fill="outline" class="ion-margin-top">
-      <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+    <ion-item fill="outline" class="form-field">
+      <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
       <ion-input
         [label]="isEdit ? 'Nova senha (opcional)' : 'Senha'"
         labelPlacement="floating"
@@ -47,7 +47,7 @@
       Senha deve ter no minimo 8 caracteres, com letras e numeros.
     </div>
 
-    <ion-item class="ion-margin-top" lines="none">
+    <ion-item class="toggle-field" lines="none">
       <ion-icon name="checkmark-circle-outline" slot="start" [color]="f.ativo.value ? 'success' : 'medium'"></ion-icon>
       <ion-label>Usuario ativo</ion-label>
       <ion-toggle formControlName="ativo" slot="end"></ion-toggle>
@@ -55,7 +55,7 @@
 
     <p class="form-error banner" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-    <ion-button expand="block" type="submit" class="ion-margin-top submit-btn" [disabled]="loading">
+    <ion-button expand="block" type="submit" class="btn-primary submit-btn" [disabled]="loading">
       <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
       <ion-icon *ngIf="!loading" name="save-outline" slot="start"></ion-icon>
       Salvar

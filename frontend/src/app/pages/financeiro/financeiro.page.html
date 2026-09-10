@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
     <ion-title>Financeiro</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="toggleTheme()">
@@ -18,25 +18,25 @@
   </ion-refresher>
 
   <div class="resumo-row" *ngIf="resumo">
-    <div class="resumo-card receita">
+    <div class="card resumo-card receita">
       <ion-icon name="trending-up-outline"></ion-icon>
       <div>
-        <p>Receitas</p>
-        <h3>{{ formatarMoeda(resumo.totalReceitas) }}</h3>
+        <p class="data-label">Receitas</p>
+        <h3 class="data-value">{{ formatarMoeda(resumo.totalReceitas) }}</h3>
       </div>
     </div>
-    <div class="resumo-card despesa">
+    <div class="card resumo-card despesa">
       <ion-icon name="trending-down-outline"></ion-icon>
       <div>
-        <p>Despesas</p>
-        <h3>{{ formatarMoeda(resumo.totalDespesas) }}</h3>
+        <p class="data-label">Despesas</p>
+        <h3 class="data-value">{{ formatarMoeda(resumo.totalDespesas) }}</h3>
       </div>
     </div>
-    <div class="resumo-card saldo">
+    <div class="card resumo-card saldo">
       <ion-icon name="wallet-outline"></ion-icon>
       <div>
-        <p>Saldo</p>
-        <h3>{{ formatarMoeda(resumo.saldo) }}</h3>
+        <p class="data-label">Saldo</p>
+        <h3 class="data-value">{{ formatarMoeda(resumo.saldo) }}</h3>
       </div>
     </div>
   </div>
@@ -57,7 +57,7 @@
     [formControl]="searchControl"
     placeholder="Buscar por descricao ou categoria"
     debounce="0"
-    class="local-searchbar"
+    class="app-searchbar"
   ></ion-searchbar>
 
   <div class="list-summary" *ngIf="!loading">
@@ -74,9 +74,9 @@
   </div>
 
   <div class="lancamentos-grid" *ngIf="!loading && lancamentos.length > 0">
-    <div class="lancamento-card fade-in-item" *ngFor="let lancamento of lancamentos">
+    <article class="card lancamento-card fade-in-item" *ngFor="let lancamento of lancamentos">
       <div class="lancamento-card-top">
-        <div class="lancamento-icon" [class.despesa]="lancamento.tipo === 'DESPESA'">
+        <div class="icon-tile tone-green lancamento-icon" [class.despesa]="lancamento.tipo === 'DESPESA'">
           <ion-icon [name]="lancamento.tipo === 'RECEITA' ? 'trending-up-outline' : 'trending-down-outline'"></ion-icon>
         </div>
         <div class="lancamento-main-info">
@@ -106,9 +106,9 @@
         </div>
       </div>
 
-      <div class="lancamento-card-actions">
+      <div class="card-actions">
         <ion-button fill="clear" size="small" (click)="openForm(lancamento)">
-          <ion-icon name="create-outline" slot="start" color="primary"></ion-icon>
+          <ion-icon name="create-outline" slot="start"></ion-icon>
           Editar
         </ion-button>
         <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(lancamento)">
@@ -116,7 +116,7 @@
           Excluir
         </ion-button>
       </div>
-    </div>
+    </article>
   </div>
 
   <div class="pagination" *ngIf="!loading && totalPages > 1">
@@ -130,7 +130,7 @@
   </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="openForm(null)" class="gradient-fab">
+    <ion-fab-button (click)="openForm(null)" class="app-fab">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>
