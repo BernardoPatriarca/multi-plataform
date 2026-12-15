@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo/prumo-assinatura-branca.svg">
+  <img src="design/logo/prumo-assinatura.svg" alt="Prumo" height="44">
+</picture>
+
 # Prumo
 
 Inventory and cash-flow app for small shops, running in the browser and as an Android/iOS app from the same Angular codebase.
