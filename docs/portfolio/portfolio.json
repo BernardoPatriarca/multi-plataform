@@ -1,0 +1,15 @@
+{
+  "name": "Prumo",
+  "pitch": "Inventory and cash-flow app for small shops, running in the browser and as an Android/iOS app from the same Angular codebase.",
+  "stack": ["Java 21", "Spring Boot 3", "PostgreSQL", "Flyway", "Angular 18", "Ionic 8", "Capacitor 6"],
+  "cover": "cover-1200x750.webp",
+  "images": [
+    { "src": "01-dashboard-1600.webp", "srcSmall": "01-dashboard-800.webp", "alt": "Prumo dashboard with month balance, income and expense cards, a six-month cash flow bar chart and a list of overdue bills and low-stock products", "caption": "Dashboard" },
+    { "src": "02-finance-1600.webp", "srcSmall": "02-finance-800.webp", "alt": "Finance screen for December with income, expense and balance totals and a table of entries marked paid or overdue", "caption": "Payables and receivables by month" },
+    { "src": "03-inventory-1600.webp", "srcSmall": "03-inventory-800.webp", "alt": "Inventory table of grocery products with stock against minimum bars, sale prices and below-minimum badges", "caption": "Inventory with minimum stock levels" },
+    { "src": "mobile-1600.webp", "srcSmall": "mobile-800.webp", "alt": "Three phone screens of the same app: dashboard, finance list grouped by date and inventory list, with bottom tab navigation", "caption": "Same codebase on mobile" },
+    { "src": "07-dashboard-dark-1600.webp", "srcSmall": "07-dashboard-dark-800.webp", "alt": "Dashboard in dark theme with the cash flow chart and quick actions", "caption": "Dark theme" }
+  ],
+  "repoUrl": "",
+  "status": "personal project, not deployed"
+}
