@@ -12,9 +12,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class LoginRequest {
 
-    @NotBlank(message = "Login e obrigatorio")
+    @NotBlank(message = "Login é obrigatório")
     private String login;
 
-    @NotBlank(message = "Senha e obrigatoria")
+    @NotBlank(message = "Senha é obrigatória")
     private String password;
 }

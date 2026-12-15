@@ -1,65 +1,49 @@
-<ion-content class="auth-page" [fullscreen]="true">
-  <div class="auth-wrapper">
-    <ion-card class="auth-card">
-      <ion-card-content>
-        <div class="brand">
-          <div class="brand-logo">
-            <ion-icon name="shield-checkmark-outline"></ion-icon>
-          </div>
-          <h1 class="brand-title">Bem-vindo de volta</h1>
-          <p class="brand-subtitle">Entre com sua conta para continuar</p>
+<ion-content class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <img class="brand-signature logo-tema-claro" src="assets/brand/prumo-assinatura.svg" alt="Prumo" />
+      <img class="brand-signature logo-tema-escuro" src="assets/brand/prumo-assinatura-branca.svg" alt="Prumo" />
+
+      <h1 class="auth-titulo">Estoque e finanças do seu negócio no prumo.</h1>
+      <p class="auth-sub">Entre com sua conta para continuar.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="auth-rotulo" for="login">Login</label>
+        <div class="auth-campo" [class.invalido]="f.login.touched && f.login.invalid">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+          <input id="login" formControlName="login" type="text" autocomplete="username" autocapitalize="none"
+                 enterkeyhint="next" />
+        </div>
+        <div class="form-error" *ngIf="f.login.touched && f.login.invalid">Informe o login.</div>
+
+        <label class="auth-rotulo" for="senha">Senha</label>
+        <div class="auth-campo" [class.invalido]="f.password.touched && f.password.invalid">
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <input id="senha" formControlName="password" [type]="mostrarSenha ? 'text' : 'password'"
+                 autocomplete="current-password" enterkeyhint="go" />
+          <button type="button" class="auth-olho" (click)="mostrarSenha = !mostrarSenha"
+                  [attr.aria-label]="mostrarSenha ? 'Esconder senha' : 'Mostrar senha'" [attr.aria-pressed]="mostrarSenha">
+            <ion-icon [name]="mostrarSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <div class="form-error" *ngIf="f.password.touched && f.password.invalid">Informe a senha.</div>
+
+        <div class="auth-linha">
+          <ion-checkbox [(ngModel)]="manterConectado" [ngModelOptions]="{ standalone: true }" labelPlacement="end">
+            Manter conectado
+          </ion-checkbox>
+          <button type="button" class="auth-link" (click)="esqueciSenha()">Esqueci a senha</button>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <ion-item fill="outline" class="ion-margin-bottom">
-            <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
-            <ion-input
-              label="Login"
-              labelPlacement="floating"
-              formControlName="login"
-              type="text"
-              autocomplete="username"
-            ></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.login.touched && f.login.invalid">
-            Informe o login.
-          </div>
+        <p class="auth-erro" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
-          <ion-item fill="outline" class="ion-margin-top">
-            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
-            <ion-input
-              label="Senha"
-              labelPlacement="floating"
-              formControlName="password"
-              type="password"
-              autocomplete="current-password"
-            ></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.password.touched && f.password.invalid">
-            Informe a senha.
-          </div>
+        <ion-button expand="block" type="submit" [disabled]="loading">
+          <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
+          Entrar
+        </ion-button>
+      </form>
 
-          <ion-text color="danger" *ngIf="errorMessage">
-            <p class="ion-text-center ion-margin-top error-banner">{{ errorMessage }}</p>
-          </ion-text>
-
-          <ion-button
-            expand="block"
-            type="submit"
-            class="ion-margin-top submit-btn"
-            [disabled]="loading"
-          >
-            <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
-            <ion-icon *ngIf="!loading" name="log-in-outline" slot="start"></ion-icon>
-            Entrar
-          </ion-button>
-
-          <p class="ion-text-center ion-margin-top switch-link">
-            Ainda nao tem conta?
-            <a routerLink="/register">Criar conta</a>
-          </p>
-        </form>
-      </ion-card-content>
-    </ion-card>
-  </div>
+      <p class="auth-rodape">Ainda não tem conta? <a routerLink="/register">Criar conta</a></p>
+    </div>
+  </main>
 </ion-content>

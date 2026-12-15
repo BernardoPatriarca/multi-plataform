@@ -1,0 +1,75 @@
+<div class="leitor" [class.com-camera]="estado() === 'camera' || estado() === 'iniciando'">
+  <video #video *ngIf="estado() === 'camera'" playsinline muted aria-hidden="true"></video>
+
+  <header class="leitor-topo">
+    <button type="button" class="leitor-botao" (click)="fechar()" aria-label="Fechar leitor">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+    <button type="button" class="leitor-botao" *ngIf="estado() === 'camera' && lanternaDisponivel()"
+            (click)="alternarLanterna()" [attr.aria-pressed]="lanterna()"
+            [attr.aria-label]="lanterna() ? 'Desligar lanterna' : 'Ligar lanterna'">
+      <ion-icon [name]="lanterna() ? 'flash-outline' : 'flashlight-outline'"></ion-icon>
+    </button>
+  </header>
+
+  <div class="leitor-centro" *ngIf="estado() === 'camera' || estado() === 'iniciando'">
+    <div class="moldura" aria-hidden="true">
+      <i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+      <span class="linha-leitura"></span>
+    </div>
+    <p class="dica">Aponte para o código de barras do produto</p>
+    <button type="button" class="digitar" (click)="digitar()">
+      <ion-icon name="keypad-outline" aria-hidden="true"></ion-icon> Digitar código
+    </button>
+  </div>
+
+  <!-- Folha de baixo: digitação manual e resultado da leitura -->
+  <section class="folha-leitor" *ngIf="estado() !== 'camera' && estado() !== 'iniciando'" aria-live="polite">
+    <span class="alca" aria-hidden="true"></span>
+
+    <ng-container *ngIf="estado() === 'manual' || estado() === 'buscando'">
+      <p class="aviso-leitor" *ngIf="aviso()">{{ aviso() }}</p>
+      <label class="rotulo" for="codigo">Código de barras ou código do produto</label>
+      <div class="campo-codigo">
+        <ion-icon name="barcode-outline" aria-hidden="true"></ion-icon>
+        <input id="codigo" type="text" inputmode="numeric" autocomplete="off" [(ngModel)]="codigo"
+               (keydown.enter)="consultar()" placeholder="Ex.: 7891234567895" />
+      </div>
+      <ion-button expand="block" (click)="consultar()" [disabled]="!codigo.trim() || estado() === 'buscando'">
+        <ion-spinner *ngIf="estado() === 'buscando'" name="crescent" slot="start"></ion-spinner>
+        Buscar produto
+      </ion-button>
+    </ng-container>
+
+    <ng-container *ngIf="estado() === 'encontrado' && produto() as p">
+      <div class="resultado">
+        <span class="icone-mov entrada"><ion-icon name="checkmark-outline"></ion-icon></span>
+        <div class="resultado-texto">
+          <strong>{{ p.nome }}</strong>
+          <small>{{ p.codigoBarras || p.codigo }} · {{ numero(p.quantidadeEstoque) }} {{ unidadeCurta(p.unidadeMedida) }} em estoque</small>
+        </div>
+      </div>
+      <div class="botoes">
+        <ion-button expand="block" (click)="entrada()" [disabled]="!p.ativo">
+          <ion-icon name="prumo-entrada" slot="start"></ion-icon> Entrada
+        </ion-button>
+        <ion-button expand="block" class="botao-secundario" (click)="abrirProduto()">Abrir produto</ion-button>
+      </div>
+      <button type="button" class="ler-outro" (click)="lerOutro()">Ler outro código</button>
+    </ng-container>
+
+    <ng-container *ngIf="estado() === 'nao-encontrado'">
+      <div class="resultado">
+        <span class="icone-mov alerta"><ion-icon name="alert-circle-outline"></ion-icon></span>
+        <div class="resultado-texto">
+          <strong>Produto não cadastrado</strong>
+          <small>Nenhum produto com o código {{ codigo }}.</small>
+        </div>
+      </div>
+      <ion-button expand="block" (click)="cadastrar()">
+        <ion-icon name="add-outline" slot="start"></ion-icon> Cadastrar produto
+      </ion-button>
+      <button type="button" class="ler-outro" (click)="lerOutro()">Ler outro código</button>
+    </ng-container>
+  </section>
+</div>

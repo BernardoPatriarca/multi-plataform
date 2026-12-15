@@ -1,37 +1,20 @@
-.form-toolbar {
-  --background: #047857;
-  --color: #fff;
-}
-
-.tipo-segment {
-  margin-bottom: 16px;
-}
-
-.form-grid {
-  padding: 0;
-}
-
+ion-toolbar { --background: var(--surface-card); }
+ion-content { --background: var(--surface-card); }
+.tipo-segment { margin-bottom: var(--space-4); }
+.form-grid { padding: 0; }
 .section-label {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ion-color-medium);
-  margin: 20px 4px 8px;
-
-  &:first-of-type {
-    margin-top: 0;
-  }
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: var(--space-5) var(--space-1) var(--space-2);
 }
-
 .form-error.banner {
-  background: rgba(239, 68, 68, 0.1);
-  border-radius: 10px;
-  padding: 10px;
-  margin-top: 16px;
+  background: var(--danger-soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin-top: var(--space-4);
 }
-
-.submit-btn {
-  --background: var(--app-gradient-success);
-  --box-shadow: var(--app-shadow-glow);
-  font-weight: 600;
-}
+.previa-parcelas { margin: 0 var(--space-1); font-size: var(--text-sm); color: var(--text-muted); }
+.aviso.escopo { cursor: default; }

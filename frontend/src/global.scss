@@ -10,18 +10,77 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
+/* Modo escuro do Ionic 8: classe .ion-palette-dark no <html> (ThemeService).
+   As cores da paleta escura do Prumo ficam em theme/variables.scss. */
+@import "@ionic/angular/css/palettes/dark.class.css";
+
+/* Tokens da interface do Prumo (cores, tipografia, espaço, raio). */
+@import "theme/tokens.css";
+@import "theme/prumo-ui";
+
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-ion-content {
-  --background: var(--ion-background-color);
+html {
+  font-family: var(--font-ui);
 }
 
-/* O autofill do navegador/gerenciador de senhas forca fundo branco por padrao,
-   quebrando o tema escuro. O input real do ion-input fica em Shadow DOM, entao
+body {
+  color: var(--text-strong);
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-content {
+  --background: var(--surface-page);
+}
+
+ion-toolbar {
+  --border-color: var(--borda);
+}
+
+ion-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Foco visível para quem navega por teclado. */
+:focus-visible {
+  outline: 2px solid var(--prumo-blue);
+  outline-offset: 2px;
+}
+
+ion-button,
+ion-tab-button,
+ion-item[button],
+ion-segment-button {
+  &.ion-focused,
+  &:focus-visible {
+    outline: 2px solid var(--prumo-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Botões chapados: sem sombra nem caixa-alta. */
+ion-button {
+  --box-shadow: none;
+  --border-radius: var(--radius-md);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+ion-fab-button {
+  --box-shadow: var(--shadow-md);
+  --border-radius: var(--radius-lg);
+}
+
+/* O autofill do navegador/gerenciador de senhas força fundo branco por padrão,
+   quebrando o tema escuro. O input real do ion-input fica em Shadow DOM, então
    o override precisa mirar na parte exposta (::part(native)) em vez do seletor
-   "input" comum, que nao atravessa a shadow boundary. */
+   "input" comum, que não atravessa a shadow boundary. */
 ion-input::part(native):-webkit-autofill,
 input:-webkit-autofill {
   -webkit-text-fill-color: var(--ion-text-color);
@@ -30,75 +89,107 @@ input:-webkit-autofill {
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/* ion-segment calcula a cor do texto nao selecionado a partir de uma escala
-   de tons que nao foi definida para o nosso tema escuro customizado, deixando
-   o texto quase invisivel. Aqui fixamos cores explicitas para os dois estados. */
-ion-segment-button {
-  --color: var(--ion-color-medium);
-  --color-checked: var(--ion-color-primary);
-  font-weight: 600;
+/* Segmento no estilo do mockup: trilho cinza e opção marcada em superfície. */
+ion-segment {
+  --background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  padding: 3px;
 }
 
-/* ===== Transicao de tema ===== */
+ion-segment-button {
+  --color: var(--text-muted);
+  --color-checked: var(--text-strong);
+  --indicator-color: var(--surface-card);
+  --indicator-box-shadow: var(--shadow-sm);
+  --border-radius: 8px;
+  min-height: 36px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* --indicator-height em % vira 0 no tema md: o destaque ocupa o botão inteiro pelas parts. */
+ion-segment-button::part(indicator) {
+  top: 0;
+  height: 100%;
+}
+/* No escuro o cartão e o trilho têm tons próximos: a opção marcada usa uma superfície mais clara. */
+:root.ion-palette-dark ion-segment-button {
+  --indicator-color: var(--border-strong);
+}
+ion-segment-button::part(indicator-background) {
+  height: 100%;
+  border-radius: 8px;
+}
+
+/* Valores monetários e quantidades sempre com números tabulares. */
+.money,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ===== Transição de tema ===== */
 body,
 ion-content,
 ion-toolbar,
 ion-tab-bar {
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ===== Auth (login/register) ===== */
-
-.auth-page {
-  --background: var(--app-gradient-hero);
-}
-
-.auth-page::part(background) {
-  background: var(--app-gradient-hero);
-}
-
-.auth-card {
-  max-width: 440px;
-  margin: 0 auto;
-  border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-lg);
-  background: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(20px);
-  overflow: hidden;
-  animation: rise-in 0.5s ease both;
-}
-
-body.dark .auth-card {
-  background: rgba(23, 17, 48, 0.92);
-}
+/* ===== Auth (login/cadastro) ===== */
 
 .brand-logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: var(--app-gradient-primary);
   display: flex;
-  align-items: center;
   justify-content: center;
-  margin: 0 auto 12px;
-  box-shadow: var(--app-shadow-glow);
+  margin-bottom: 20px;
 }
 
-.brand-logo ion-icon {
-  font-size: 32px;
-  color: #fff;
+.brand-signature {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+/* Logo com versão clara e escura: a assinatura azul-marinho some no fundo escuro. */
+.logo-tema-escuro {
+  display: none;
+}
+
+.ion-palette-dark {
+  .logo-tema-claro {
+    display: none;
+  }
+
+  .logo-tema-escuro {
+    display: block;
+  }
 }
 
 .brand-title {
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 800;
   letter-spacing: -0.02em;
+  color: var(--text-strong);
 }
 
-/* ===== Utilitarios gerais ===== */
+/* ===== Cartões e superfícies ===== */
+
+.surface-card {
+  background: var(--surface-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-lg);
+}
+
+/* ===== Utilitários gerais ===== */
 
 .form-error {
-  color: var(--ion-color-danger);
-  font-size: 0.8rem;
+  color: var(--danger);
+  font-size: var(--text-xs);
   padding: 4px 12px 0;
 }
 
@@ -108,27 +199,14 @@ body.dark .auth-card {
   align-items: center;
   justify-content: center;
   padding: 56px 16px;
-  color: var(--ion-color-medium);
+  color: var(--text-muted);
   text-align: center;
   gap: 8px;
 }
 
 .empty-state ion-icon {
-  font-size: 52px;
-  opacity: 0.5;
-}
-
-.gradient-text {
-  background: var(--app-gradient-primary);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.glass-surface {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 44px;
+  color: var(--text-subtle);
 }
 
 .avatar-initials {
@@ -137,15 +215,18 @@ body.dark .auth-card {
   justify-content: center;
   border-radius: 50%;
   font-weight: 700;
-  color: #fff;
-  background: var(--app-gradient-primary);
+  color: var(--prumo-blue);
+  background: var(--prumo-blue-soft);
   flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  font-size: var(--text-sm);
 }
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -154,42 +235,27 @@ body.dark .auth-card {
 }
 
 .fade-in-item {
-  animation: rise-in 0.35s ease both;
+  animation: rise-in 0.25s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-item {
+    animation: none;
+  }
 }
 
 /* ===== Layout responsivo (desktop/web) =====
-   Em telas largas (navegador/desktop), o conteudo passa a ficar centralizado
-   com largura maxima, como num site comum, em vez de esticar de ponta a ponta.
-   No mobile (abaixo do breakpoint) nada muda: continua ocupando a tela toda. */
+   Em telas largas o conteúdo fica centralizado com largura máxima.
+   No celular nada muda: continua ocupando a tela toda. */
 @media (min-width: 768px) {
-  ion-content::part(scroll) {
-    max-width: 1000px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  ion-toolbar {
-    --padding-start: max(16px, calc((100% - 1000px) / 2));
-    --padding-end: max(16px, calc((100% - 1000px) / 2));
-  }
-
-  /* Modais deixam de ser tela cheia e passam a se comportar como uma janela
-     de dialogo centralizada, mais proximo do padrao de aplicacoes web/desktop.
-     "--height: auto" nao funciona aqui: sem uma altura definida, o ion-content
-     interno fica sem espaco para se expandir e o modal encolhe ate soh o cabecalho. */
+  /* Modais viram janela de diálogo centralizada.
+     "--height: auto" não funciona aqui: sem uma altura definida, o ion-content
+     interno fica sem espaço para se expandir e o modal encolhe até só o cabeçalho. */
   ion-modal {
     --width: 560px;
     --height: 85vh;
     --max-height: 85vh;
-    --border-radius: var(--app-radius-lg);
-    --box-shadow: var(--app-shadow-lg);
-  }
-
-  /* A barra de abas tambem acompanha a largura centralizada do conteudo,
-     com cantos arredondados no topo para parecer uma dock flutuante. */
-  ion-tab-bar {
-    max-width: 1000px;
-    margin: 0 auto;
-    border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
+    --border-radius: var(--radius-lg);
+    --box-shadow: var(--shadow-md);
   }
 }

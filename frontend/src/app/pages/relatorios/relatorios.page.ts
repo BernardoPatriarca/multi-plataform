@@ -1,19 +1,14 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
-  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent,
-  IonRefresher, IonRefresherContent, IonSkeletonText
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonRefresher, IonRefresherContent,
+  IonSkeletonText, IonSegment, IonSegmentButton, IonLabel
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import {
-  moonOutline, sunnyOutline, logOutOutline, walletOutline, trendingUpOutline, trendingDownOutline,
-  cubeOutline, alertCircleOutline, timeOutline, chevronForwardOutline, pricetagOutline
-} from 'ionicons/icons';
-import { AuthService } from '../../core/services/auth.service';
-import { ThemeService } from '../../core/services/theme.service';
 import { RelatorioService } from '../../core/services/relatorio.service';
-import { DashboardData } from '../../core/models/relatorio.model';
+import { AcoesService } from '../../core/services/acoes.service';
+import { DashboardData, PERIODOS, PeriodoDashboard } from '../../core/models/relatorio.model';
+import { brl, numero, percentual, variacaoPercentual } from '../../core/utils/formato';
 import { FinanceiroChartComponent } from './components/financeiro-chart/financeiro-chart.component';
 import { CategoriaDonutComponent } from './components/categoria-donut/categoria-donut.component';
 
@@ -23,67 +18,51 @@ import { CategoriaDonutComponent } from './components/categoria-donut/categoria-
   templateUrl: './relatorios.page.html',
   styleUrls: ['./relatorios.page.scss'],
   imports: [
-    CommonModule,
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent,
-    IonRefresher, IonRefresherContent, IonSkeletonText,
+    CommonModule, RouterLink,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonRefresher, IonRefresherContent,
+    IonSkeletonText, IonSegment, IonSegmentButton, IonLabel,
     FinanceiroChartComponent, CategoriaDonutComponent
   ]
 })
-export class RelatoriosPage implements OnInit {
-  authService = inject(AuthService);
-  themeService = inject(ThemeService);
+export class RelatoriosPage {
   private relatorioService = inject(RelatorioService);
-  private router = inject(Router);
+  acoes = inject(AcoesService);
 
-  dashboard: DashboardData | null = null;
-  loading = true;
+  readonly periodos = PERIODOS;
+  readonly brl = brl;
+  readonly numero = numero;
 
-  constructor() {
-    addIcons({
-      moonOutline, sunnyOutline, logOutOutline, walletOutline, trendingUpOutline, trendingDownOutline,
-      cubeOutline, alertCircleOutline, timeOutline, chevronForwardOutline, pricetagOutline
-    });
+  periodo = signal<PeriodoDashboard>('MES');
+  dados = signal<DashboardData | null>(null);
+  carregando = signal(true);
+
+  ionViewWillEnter(): void {
+    this.carregar();
   }
 
-  ngOnInit(): void {
-    this.load();
+  mudarPeriodo(valor: unknown): void {
+    this.periodo.set(valor as PeriodoDashboard);
+    this.carregar();
   }
 
-  load(): void {
-    this.loading = true;
-    this.relatorioService.dashboard().subscribe({
-      next: (dados) => {
-        this.dashboard = dados;
-        this.loading = false;
+  variacao(atual: number, anterior: number): { texto: string; sobe: boolean } | null {
+    const v = variacaoPercentual(Number(atual), Number(anterior));
+    if (v === null || !isFinite(v)) return null;
+    return { texto: percentual(Math.abs(v)), sobe: v >= 0 };
+  }
+
+  carregar(evento?: CustomEvent): void {
+    if (!this.dados()) this.carregando.set(true);
+    this.relatorioService.dashboard(this.periodo()).subscribe({
+      next: (d) => {
+        this.dados.set(d);
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       },
-      error: () => (this.loading = false)
+      error: () => {
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
+      }
     });
-  }
-
-  refresh(event: CustomEvent): void {
-    this.relatorioService.dashboard().subscribe({
-      next: (dados) => {
-        this.dashboard = dados;
-        (event.target as HTMLIonRefresherElement).complete();
-      },
-      error: () => (event.target as HTMLIonRefresherElement).complete()
-    });
-  }
-
-  formatarMoeda(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
-
-  verEstoque(): void {
-    this.router.navigate(['/tabs/estoque']);
-  }
-
-  toggleTheme(): void {
-    this.themeService.toggle();
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
   }
 }

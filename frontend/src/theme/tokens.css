@@ -1,0 +1,115 @@
+/* Prumo — design tokens (claro por padrão, escuro com .ion-palette-dark) */
+:root {
+  /* Marca */
+  --prumo-navy: #0B1F3A;
+  --prumo-navy-700: #122B4F;
+  --prumo-blue: #1E5BD8;
+  --prumo-blue-hover: #1A4FBF;
+  --prumo-blue-pressed: #1744A6;
+  --prumo-blue-soft: #E6EEFC;
+  --prumo-blue-softer: #F2F6FE;
+  --prumo-green: #12A877;
+  --prumo-green-strong: #0B8A61;
+  --prumo-green-soft: #E2F6EE;
+
+  /* Superfícies */
+  --surface-page: #F5F7FA;
+  --surface-card: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #EEF2F7;
+  --surface-hover: #F0F4FA;
+  --borda: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Texto */
+  --text-strong: #0F1A2B;
+  --text-body: #334155;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
+  --text-on-brand: #FFFFFF;
+
+  /* Semânticas (dinheiro e estoque) */
+  --income: #0B8A61;          /* receita, saldo positivo */
+  --income-soft: #E2F6EE;
+  --expense: #C2410C;         /* despesa */
+  --expense-soft: #FDEEE5;
+  --warning: #B45309;         /* a vencer, estoque baixo */
+  --warning-soft: #FEF3E2;
+  --danger: #C62828;          /* vencido, erro, excluir */
+  --danger-soft: #FDECEC;
+  --neutral-chip: #EEF2F7;
+
+  /* Gráficos (ordem fixa) */
+  --chart-1: #1E5BD8;
+  --chart-2: #12A877;
+  --chart-3: #0B1F3A;
+  --chart-4: #6E93E8;
+  --chart-5: #7FD1B4;
+  --chart-6: #94A3B8;
+
+  /* Tipografia */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Manrope', 'Inter', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-money: 2rem;
+
+  /* Espaço, forma, elevação */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 26, 43, 0.06);
+  --shadow-md: 0 4px 16px rgba(15, 26, 43, 0.08);
+  --focus-ring: 0 0 0 3px rgba(30, 91, 216, 0.35);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --header-height: 64px;
+  --tabbar-height: 64px;
+  --content-max: 1200px;
+}
+
+.ion-palette-dark {
+  --prumo-blue: #4C86F0;
+  --prumo-blue-hover: #6A9BF3;
+  --prumo-blue-pressed: #3A72DC;
+  --prumo-blue-soft: #16274A;
+  --prumo-blue-softer: #111D36;
+  --prumo-green: #2DC28E;
+  --prumo-green-strong: #39D29C;
+  --prumo-green-soft: #0F2E26;
+
+  --surface-page: #0B1220;
+  --surface-card: #111A2B;
+  --surface-raised: #17233A;
+  --surface-sunken: #0E1626;
+  --surface-hover: #1A2840;
+  --borda: #22304A;
+  --border-strong: #2F4163;
+
+  --text-strong: #EEF3FA;
+  --text-body: #C8D3E3;
+  --text-muted: #93A3BC;
+  --text-subtle: #64748B;
+
+  --income: #39D29C;
+  --income-soft: #0F2E26;
+  --expense: #F28B57;
+  --expense-soft: #33200F;
+  --warning: #F2B04B;
+  --warning-soft: #2E2410;
+  --danger: #F26B6B;
+  --danger-soft: #331515;
+  --neutral-chip: #1A2840;
+
+  --chart-3: #C8D3E3;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+}

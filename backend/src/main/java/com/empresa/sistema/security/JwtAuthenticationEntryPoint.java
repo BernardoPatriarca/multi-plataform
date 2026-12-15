@@ -28,7 +28,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         ErrorResponse error = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.UNAUTHORIZED.value())
-                .message("Token invalido, ausente ou expirado")
+                .message("Token inválido, ausente ou expirado")
                 .path(request.getRequestURI())
                 .build();
 

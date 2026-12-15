@@ -6,8 +6,6 @@ import {
   IonItem, IonInput, IonTextarea, IonToggle, IonLabel, IonSpinner, IonSelect, IonSelectOption,
   IonGrid, IonRow, IonCol, ModalController
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { closeOutline, saveOutline, cubeOutline } from 'ionicons/icons';
 import { Produto, ProdutoRequest, UNIDADES_MEDIDA } from '../../../core/models/produto.model';
 import { ProdutoService } from '../../../core/services/produto.service';
 
@@ -25,6 +23,8 @@ import { ProdutoService } from '../../../core/services/produto.service';
 })
 export class ProdutoFormComponent implements OnInit {
   @Input() produto: Produto | null = null;
+  /** Vindo do leitor: código lido de um produto ainda não cadastrado. */
+  @Input() codigoBarras?: string;
 
   private fb = inject(FormBuilder);
   private produtoService = inject(ProdutoService);
@@ -50,9 +50,6 @@ export class ProdutoFormComponent implements OnInit {
     ativo: [true]
   });
 
-  constructor() {
-    addIcons({ closeOutline, saveOutline, cubeOutline });
-  }
 
   get isEdit(): boolean {
     return !!this.produto;
@@ -79,6 +76,8 @@ export class ProdutoFormComponent implements OnInit {
         localizacao: this.produto.localizacao ?? '',
         ativo: this.produto.ativo
       });
+    } else if (this.codigoBarras) {
+      this.form.patchValue({ codigoBarras: this.codigoBarras });
     }
   }
 
@@ -105,7 +104,8 @@ export class ProdutoFormComponent implements OnInit {
       unidadeMedida: raw.unidadeMedida as ProdutoRequest['unidadeMedida'],
       precoCusto: raw.precoCusto,
       precoVenda: raw.precoVenda,
-      quantidadeEstoque: raw.quantidadeEstoque,
+      // A quantidade só é enviada no cadastro (vira a entrada "Estoque inicial"); depois, só por movimentação.
+      quantidadeEstoque: this.isEdit ? undefined : raw.quantidadeEstoque,
       estoqueMinimo: raw.estoqueMinimo,
       fornecedor: raw.fornecedor || undefined,
       localizacao: raw.localizacao || undefined,
@@ -123,7 +123,7 @@ export class ProdutoFormComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Nao foi possivel salvar o produto.';
+        this.errorMessage = err.error?.message || 'Não foi possível salvar o produto.';
       }
     });
   }

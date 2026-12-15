@@ -11,7 +11,8 @@ interface Segmento {
   dashoffset: number;
 }
 
-const PALETA = ['#3b82f6', '#06b6d4', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899'];
+/** Paleta de gráficos do Prumo, na ordem fixa definida em design/tokens (--chart-1..6). */
+const PALETA = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
 
 @Component({
   selector: 'app-categoria-donut',
@@ -22,7 +23,7 @@ const PALETA = ['#3b82f6', '#06b6d4', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444'
 })
 export class CategoriaDonutComponent implements OnChanges {
   @Input({ required: true }) data: CategoriaValor[] = [];
-  @Input() vazio = 'Sem dados no periodo.';
+  @Input() vazio = 'Sem dados no período.';
 
   readonly raio = 60;
   readonly circunferencia = 2 * Math.PI * this.raio;

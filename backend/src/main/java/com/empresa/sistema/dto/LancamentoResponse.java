@@ -2,6 +2,7 @@ package com.empresa.sistema.dto;
 
 import com.empresa.sistema.entity.FormaPagamento;
 import com.empresa.sistema.entity.LancamentoFinanceiro;
+import com.empresa.sistema.entity.Recorrencia;
 import com.empresa.sistema.entity.StatusLancamento;
 import com.empresa.sistema.entity.TipoLancamento;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,10 @@ public class LancamentoResponse {
     private LocalDate dataVencimento;
     private LocalDate dataPagamento;
     private String observacoes;
+    private String grupoId;
+    private Integer parcelaNumero;
+    private Integer parcelaTotal;
+    private Recorrencia recorrencia;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;
 
@@ -46,6 +51,10 @@ public class LancamentoResponse {
                 .dataVencimento(lancamento.getDataVencimento())
                 .dataPagamento(lancamento.getDataPagamento())
                 .observacoes(lancamento.getObservacoes())
+                .grupoId(lancamento.getGrupoId())
+                .parcelaNumero(lancamento.getParcelaNumero())
+                .parcelaTotal(lancamento.getParcelaTotal())
+                .recorrencia(lancamento.getRecorrencia())
                 .dataCriacao(lancamento.getDataCriacao())
                 .dataAtualizacao(lancamento.getDataAtualizacao())
                 .build();

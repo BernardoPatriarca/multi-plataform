@@ -1,78 +1,263 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
-    <ion-title>Inicio</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="toggleTheme()">
-        <ion-icon [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'" slot="icon-only"></ion-icon>
-      </ion-button>
-      <ion-button (click)="logout()">
-        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
-  <div class="hero">
-    <div class="hero-avatar">{{ iniciais || '?' }}</div>
-    <h1>Ola, {{ authService.currentUser()?.nome }} <ion-icon name="sparkles-outline"></ion-icon></h1>
-    <p>{{ authService.currentUser()?.email || authService.currentUser()?.login }}</p>
-  </div>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <div class="dashboard-content">
-    <div class="stats-row">
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon"><ion-icon name="people-outline"></ion-icon></div>
-        <div class="stat-info">
-          <ion-skeleton-text *ngIf="totalUsuarios === null" animated style="width: 40px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="totalUsuarios !== null">{{ totalUsuarios }}</h2>
-          <p>Usuarios</p>
-        </div>
+  <!-- ================= Celular: topo azul-marinho ================= -->
+  <section class="hero so-mobile" *ngIf="dados() as d; else heroEsqueleto">
+    <div class="hero-barra">
+      <img src="assets/brand/prumo-assinatura-branca.svg" alt="Prumo" class="hero-logo" />
+      <div class="hero-acoes">
+        <button type="button" class="hero-botao" (click)="acoes.notificacoes()"
+                [attr.aria-label]="'Notificações' + (notificacoes.naoLidas() ? ', ' + notificacoes.naoLidas() + ' não lidas' : '')">
+          <ion-icon name="notifications-outline"></ion-icon>
+          <span class="ponto" *ngIf="notificacoes.naoLidas() > 0"></span>
+        </button>
+        <a class="hero-avatar" routerLink="/tabs/mais" [attr.aria-label]="'Conta de ' + auth.currentUser()?.nome">{{ iniciaisUsuario() }}</a>
       </div>
+    </div>
+    <p class="hero-rotulo">{{ tituloSaldo(d) }}</p>
+    <p class="hero-valor">{{ brl(d.saldoPeriodo) }}</p>
+    <p class="hero-variacao" *ngIf="variacao(d.saldoPeriodo, d.saldoAnterior) as v">
+      <span class="variacao" [class.sobe]="v.sobe" [class.desce]="!v.sobe">{{ v.sobe ? '▲' : '▼' }} {{ v.texto }}</span>
+      {{ comparacao(d) }}
+    </p>
+    <div class="hero-mini">
+      <div><small>Receitas</small><strong>{{ brl(d.receitasPeriodo) }}</strong></div>
+      <div><small>Despesas</small><strong>{{ brl(d.despesasPeriodo) }}</strong></div>
+    </div>
+  </section>
+  <ng-template #heroEsqueleto>
+    <section class="hero so-mobile">
+      <div class="hero-barra"><img src="assets/brand/prumo-assinatura-branca.svg" alt="Prumo" class="hero-logo" /></div>
+      <ion-skeleton-text animated class="esq-hero"></ion-skeleton-text>
+    </section>
+  </ng-template>
 
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon estoque"><ion-icon name="cube-outline"></ion-icon></div>
-        <div class="stat-info">
-          <ion-skeleton-text *ngIf="totalProdutos === null" animated style="width: 40px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="totalProdutos !== null">{{ totalProdutos }}</h2>
-          <p>Produtos</p>
-        </div>
+  <div class="pagina">
+    <!-- ================= Web: cabeçalho ================= -->
+    <header class="cabecalho-pagina so-web">
+      <div>
+        <h1>{{ saudacao() }}, {{ primeiroNome() }}</h1>
+        <p *ngIf="dados() as d">Resumo de {{ descricaoPeriodo(d) }} · atualizado {{ atualizadoEm() ? tempoRelativo(atualizadoEm()!.toISOString()) : '' }}</p>
       </div>
+      <ion-segment [value]="periodo()" (ionChange)="mudarPeriodo($event.detail.value)" aria-label="Período">
+        <ion-segment-button *ngFor="let p of periodos" [value]="p.value"><ion-label>{{ p.label }}</ion-label></ion-segment-button>
+      </ion-segment>
+    </header>
 
-      <div class="stat-card fade-in-item">
-        <div class="stat-icon financeiro"><ion-icon name="wallet-outline"></ion-icon></div>
-        <div class="stat-info">
-          <ion-skeleton-text *ngIf="saldoFinanceiro === null" animated style="width: 60px; height: 22px;"></ion-skeleton-text>
-          <h2 *ngIf="saldoFinanceiro !== null" class="saldo-value">{{ formatarMoeda(saldoFinanceiro) }}</h2>
-          <p>Saldo</p>
-        </div>
+    <div class="so-mobile periodo-mobile rolar-x">
+      <ion-segment [value]="periodo()" (ionChange)="mudarPeriodo($event.detail.value)" aria-label="Período" [scrollable]="true">
+        <ion-segment-button *ngFor="let p of periodos" [value]="p.value"><ion-label>{{ p.label }}</ion-label></ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <div class="empty-state" *ngIf="erro()">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <p>Não foi possível carregar o resumo. Puxe para baixo para tentar de novo.</p>
+      <ion-button fill="clear" (click)="carregar()">Tentar de novo</ion-button>
+    </div>
+
+    <!-- Esqueleto -->
+    <div class="kpis so-web" *ngIf="carregando()">
+      <div class="card kpi" *ngFor="let i of [1, 2, 3, 4]">
+        <ion-skeleton-text animated style="width: 50%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 80%; height: 28px; margin: 14px 0"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
       </div>
     </div>
 
-    <div class="alerts-row" *ngIf="(estoqueBaixo ?? 0) > 0 || (aVencer ?? 0) > 0">
-      <div class="alert-chip" *ngIf="(estoqueBaixo ?? 0) > 0" (click)="goTo('/tabs/relatorios')">
-        <ion-icon name="alert-circle-outline"></ion-icon>
-        <span>{{ estoqueBaixo }} {{ estoqueBaixo === 1 ? 'produto' : 'produtos' }} com estoque baixo</span>
-        <ion-icon name="chevron-forward-outline" class="chip-arrow"></ion-icon>
+    <ng-container *ngIf="dados() as d">
+      <!-- ================= Web: KPIs ================= -->
+      <div class="kpis so-web">
+        <div class="card kpi kpi-marca">
+          <div class="kpi-rotulo">{{ tituloSaldo(d) }}</div>
+          <div class="kpi-valor">{{ brl(d.saldoPeriodo) }}</div>
+          <div class="kpi-nota">
+            <ng-container *ngIf="variacao(d.saldoPeriodo, d.saldoAnterior) as v">
+              <span class="variacao" [class.sobe]="v.sobe" [class.desce]="!v.sobe">{{ v.sobe ? '▲' : '▼' }} {{ v.texto }}</span>
+            </ng-container>
+            {{ comparacao(d) }}
+          </div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-rotulo">Receitas <ion-icon name="prumo-entrada" class="cor-receita" aria-hidden="true"></ion-icon></div>
+          <div class="kpi-valor">{{ brl(d.receitasPeriodo) }}</div>
+          <div class="kpi-nota">
+            <ng-container *ngIf="variacao(d.receitasPeriodo, d.receitasAnterior) as v">
+              <span class="variacao" [class.sobe]="v.sobe" [class.desce]="!v.sobe">{{ v.sobe ? '▲' : '▼' }} {{ v.texto }}</span>
+            </ng-container>
+            {{ d.qtdReceitasPeriodo }} {{ d.qtdReceitasPeriodo === 1 ? 'lançamento' : 'lançamentos' }}
+          </div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-rotulo">Despesas <ion-icon name="prumo-saida" class="cor-despesa" aria-hidden="true"></ion-icon></div>
+          <div class="kpi-valor">{{ brl(d.despesasPeriodo) }}</div>
+          <div class="kpi-nota">
+            <ng-container *ngIf="variacao(d.despesasPeriodo, d.despesasAnterior) as v">
+              <span class="variacao" [class.ruim]="v.sobe" [class.sobe]="!v.sobe">{{ v.sobe ? '▲' : '▼' }} {{ v.texto }}</span>
+            </ng-container>
+            {{ d.qtdDespesasPeriodo }} {{ d.qtdDespesasPeriodo === 1 ? 'lançamento' : 'lançamentos' }}
+          </div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-rotulo">Valor em estoque <ion-icon name="cube-outline" class="cor-marca" aria-hidden="true"></ion-icon></div>
+          <div class="kpi-valor">{{ brl(d.valorCustoEstoque) }}</div>
+          <div class="kpi-nota">{{ d.totalProdutos }} produtos · {{ d.totalProdutosEstoqueBaixo }} abaixo do mínimo</div>
+        </div>
       </div>
-      <div class="alert-chip prazo" *ngIf="(aVencer ?? 0) > 0" (click)="goTo('/tabs/financeiro')">
-        <ion-icon name="time-outline"></ion-icon>
-        <span>{{ aVencer }} {{ aVencer === 1 ? 'conta a vencer' : 'contas a vencer' }} em 7 dias</span>
-        <ion-icon name="chevron-forward-outline" class="chip-arrow"></ion-icon>
-      </div>
-    </div>
 
-    <h3 class="section-title">Menu</h3>
+      <!-- ================= Celular: atalhos e avisos ================= -->
+      <div class="so-mobile">
+        <ng-container *ngTemplateOutlet="acoesTpl"></ng-container>
+        <div class="avisos">
+          <button type="button" class="aviso" *ngFor="let item of atencao(d)" [ngClass]="item.classe" (click)="irPara(item)">
+            <ion-icon [name]="item.icone" aria-hidden="true"></ion-icon>
+            <span><strong>{{ item.titulo }}</strong> · {{ item.sub }}</span>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
 
-    <div class="menu-tile fade-in-item" *ngFor="let tile of menuTiles" [ngClass]="tile.classe" (click)="goTo(tile.rota)">
-      <div class="menu-tile-icon">
-        <ion-icon [name]="tile.icone"></ion-icon>
+        <div class="titulo-secao">
+          <h2>Próximos vencimentos</h2>
+          <a routerLink="/tabs/financeiro" [queryParams]="{ situacao: 'a-vencer' }">Ver todos</a>
+        </div>
+        <div class="lista" *ngIf="proximosVencimentos(d).length; else semVencimentos">
+          <button type="button" class="linha clicavel" *ngFor="let l of proximosVencimentos(d)" (click)="editar(l)">
+            <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+              <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+            </span>
+            <span class="linha-texto">
+              <span class="linha-titulo">{{ l.descricao }}</span>
+              <span class="linha-sub">{{ diaRelativo(l.dataVencimento) }} · {{ formaLabel(l) }}</span>
+            </span>
+            <span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ brl(l.valor) }}</span>
+          </button>
+        </div>
+        <ng-template #semVencimentos>
+          <p class="nada">Nenhuma conta vence nos próximos 7 dias.</p>
+        </ng-template>
       </div>
-      <div class="menu-tile-info">
-        <h3>{{ tile.titulo }}</h3>
-        <p>{{ tile.descricao }}</p>
+
+      <!-- ================= Grade principal ================= -->
+      <div class="grade-inicio">
+        <div class="coluna-principal">
+          <section class="card">
+            <div class="card-titulo"><h2>Fluxo de caixa</h2><span class="legenda-sub">últimos 6 meses</span></div>
+            <div class="grafico">
+              <app-financeiro-chart [data]="d.financeiroMensal"></app-financeiro-chart>
+            </div>
+          </section>
+
+          <section class="card ultimos">
+            <div class="card-titulo">
+              <h2>Últimos lançamentos</h2>
+              <a class="link-card" routerLink="/tabs/financeiro">Ver financeiro</a>
+            </div>
+            <!-- web: tabela -->
+            <div class="so-web">
+              <table class="tabela" *ngIf="d.ultimosLancamentos.length; else semLancamentos">
+                <thead>
+                  <tr><th>Descrição</th><th>Categoria</th><th>Vencimento</th><th>Status</th><th class="num">Valor</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="clicavel" *ngFor="let l of d.ultimosLancamentos" (click)="editar(l)">
+                    <td>
+                      <div class="celula-principal">
+                        <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+                          <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+                        </span>
+                        <strong>{{ l.descricao }}</strong>
+                      </div>
+                    </td>
+                    <td>{{ l.categoria || 'Sem categoria' }} · {{ formaLabel(l) }}</td>
+                    <td>{{ diaMes(l.dataVencimento) }}</td>
+                    <td><span class="chip" [ngClass]="classeChip(l)">{{ rotuloChip(l) }}</span></td>
+                    <td class="num"><span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ l.tipo === 'RECEITA' ? '+ ' : '' }}{{ brl(l.valor) }}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- celular: lista -->
+            <div class="so-mobile" *ngIf="d.ultimosLancamentos.length; else semLancamentos">
+              <button type="button" class="linha clicavel" *ngFor="let l of d.ultimosLancamentos" (click)="editar(l)">
+                <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+                  <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+                </span>
+                <span class="linha-texto">
+                  <span class="linha-titulo">{{ l.descricao }}</span>
+                  <span class="linha-sub">{{ l.categoria || 'Sem categoria' }} · {{ diaMes(l.dataVencimento) }}</span>
+                </span>
+                <span class="linha-fim">
+                  <span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ l.tipo === 'RECEITA' ? '+ ' : '' }}{{ brl(l.valor) }}</span>
+                  <span class="chip" [ngClass]="classeChip(l)">{{ rotuloChip(l) }}</span>
+                </span>
+              </button>
+            </div>
+            <ng-template #semLancamentos>
+              <div class="empty-state">
+                <p>Nenhum lançamento ainda. Registre a primeira venda ou conta a pagar.</p>
+                <ion-button size="small" (click)="acoes.novoLancamento()">Novo lançamento</ion-button>
+              </div>
+            </ng-template>
+          </section>
+        </div>
+
+        <aside class="coluna-lateral">
+          <section class="card so-web">
+            <div class="card-titulo">
+              <h2>Precisa de atenção</h2>
+              <span class="contador" *ngIf="atencao(d).length">{{ atencao(d).length }}</span>
+            </div>
+            <button type="button" class="linha clicavel" *ngFor="let item of atencao(d)" (click)="irPara(item)">
+              <span class="icone-mov" [ngClass]="item.classe"><ion-icon [name]="item.icone"></ion-icon></span>
+              <span class="linha-texto">
+                <span class="linha-titulo">{{ item.titulo }}</span>
+                <span class="linha-sub">{{ item.sub }}</span>
+              </span>
+              <ion-icon class="seta" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            </button>
+            <p class="nada" *ngIf="!atencao(d).length">Tudo em dia: nenhuma conta vencida e estoque acima do mínimo.</p>
+          </section>
+
+          <section class="card so-web">
+            <div class="card-titulo"><h2>Ações rápidas</h2></div>
+            <div class="card-corpo sem-topo"><ng-container *ngTemplateOutlet="acoesTpl"></ng-container></div>
+          </section>
+
+          <section class="card">
+            <div class="card-titulo">
+              <h2>Atividade recente</h2>
+              <a class="link-card" routerLink="/tabs/home/atividade">Histórico</a>
+            </div>
+            <div class="linha" *ngFor="let a of atividades()">
+              <span class="icone-mov" [ngClass]="iconeAtividade(a).classe"><ion-icon [name]="iconeAtividade(a).icone"></ion-icon></span>
+              <span class="linha-texto">
+                <span class="linha-titulo">{{ a.descricao }}</span>
+                <span class="linha-sub">{{ a.usuarioNome }} · {{ tempoRelativo(a.data) }}</span>
+              </span>
+            </div>
+            <p class="nada" *ngIf="!atividades().length">O que for criado, editado, pago ou movimentado aparece aqui.</p>
+          </section>
+        </aside>
       </div>
-      <ion-icon name="chevron-forward-outline" class="menu-tile-arrow"></ion-icon>
-    </div>
+    </ng-container>
   </div>
 </ion-content>
+
+<ng-template #acoesTpl>
+  <div class="acoes-rapidas">
+    <button type="button" class="acao-rapida" (click)="acoes.novoLancamento()">
+      <span class="acao-icone"><ion-icon name="add-outline"></ion-icon></span><span class="so-web">Lançamento</span><span class="so-mobile">Lançar</span>
+    </button>
+    <button type="button" class="acao-rapida" (click)="acoes.movimentar(null, 'ENTRADA')">
+      <span class="acao-icone"><ion-icon name="prumo-entrada"></ion-icon></span><span class="so-web">Entrada de estoque</span><span class="so-mobile">Entrada</span>
+    </button>
+    <button type="button" class="acao-rapida" (click)="acoes.escanear()">
+      <span class="acao-icone"><ion-icon name="prumo-escanear"></ion-icon></span>Escanear
+    </button>
+    <button type="button" class="acao-rapida" (click)="acoes.exportar()">
+      <span class="acao-icone"><ion-icon name="prumo-exportar"></ion-icon></span>Exportar
+    </button>
+  </div>
+</ng-template>

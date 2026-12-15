@@ -15,23 +15,23 @@ import lombok.Setter;
 @AllArgsConstructor
 public class RegisterRequest {
 
-    @NotBlank(message = "Nome e obrigatorio")
-    @Size(max = 150, message = "Nome deve ter no maximo 150 caracteres")
+    @NotBlank(message = "Nome é obrigatório")
+    @Size(max = 150, message = "Nome deve ter no máximo 150 caracteres")
     private String nome;
 
-    @NotBlank(message = "Login e obrigatorio")
-    @Size(max = 50, message = "Login deve ter no maximo 50 caracteres")
+    @NotBlank(message = "Login é obrigatório")
+    @Size(max = 50, message = "Login deve ter no máximo 50 caracteres")
     private String login;
 
-    @NotBlank(message = "Senha e obrigatoria")
-    @Size(min = 8, max = 100, message = "Senha deve ter no minimo 8 caracteres")
+    @NotBlank(message = "Senha é obrigatória")
+    @Size(min = 8, max = 100, message = "Senha deve ter no mínimo 8 caracteres")
     @Pattern(
             regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
-            message = "Senha deve conter pelo menos uma letra e um numero"
+            message = "Senha deve conter pelo menos uma letra e um número"
     )
     private String password;
 
-    @Email(message = "Email invalido")
+    @Email(message = "E-mail inválido")
     @Size(max = 150)
     private String email;
 }

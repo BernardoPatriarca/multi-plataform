@@ -1,0 +1,118 @@
+<ion-header class="ion-no-border so-mobile">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/estoque" text="" aria-label="Voltar"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ produto()?.nome || 'Produto' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="produto()">
+      <ion-button (click)="editar()" aria-label="Editar produto">
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <input #arquivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="arquivoEscolhido($event)" />
+
+  <div class="pagina">
+    <div class="empty-state" *ngIf="naoEncontrado()">
+      <ion-icon name="cube-outline"></ion-icon>
+      <p>Produto não encontrado. Ele pode ter sido excluído.</p>
+      <ion-button routerLink="/tabs/estoque">Voltar ao estoque</ion-button>
+    </div>
+
+    <ng-container *ngIf="!produto() && !naoEncontrado()">
+      <ion-skeleton-text animated style="height: 130px; border-radius: 14px"></ion-skeleton-text>
+      <ion-skeleton-text animated style="height: 100px; border-radius: 14px; margin-top: 16px"></ion-skeleton-text>
+    </ng-container>
+
+    <ng-container *ngIf="produto() as p">
+      <header class="cabecalho-pagina so-web">
+        <div>
+          <a class="voltar" routerLink="/tabs/estoque"><ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>Estoque</a>
+          <h1>{{ p.nome }}</h1>
+        </div>
+        <div class="acoes">
+          <ion-button class="botao-secundario" (click)="editar()"><ion-icon name="create-outline" slot="start"></ion-icon>Editar</ion-button>
+          <ion-button class="botao-secundario botao-perigo" (click)="excluir()"><ion-icon name="trash-outline" slot="start"></ion-icon>Excluir</ion-button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <div class="coluna">
+          <section class="card identidade">
+            <button type="button" class="foto" (click)="trocarFoto()" [disabled]="enviandoFoto()"
+                    [attr.aria-label]="p.temFoto ? 'Trocar foto do produto' : 'Adicionar foto do produto'">
+              <img *ngIf="fotoUrl()" [src]="fotoUrl()" [alt]="'Foto de ' + p.nome" />
+              <ion-icon *ngIf="!fotoUrl() && !enviandoFoto()" name="camera-outline" aria-hidden="true"></ion-icon>
+              <ion-spinner *ngIf="enviandoFoto()" name="crescent"></ion-spinner>
+            </button>
+            <div class="identidade-texto">
+              <span class="chip" [ngClass]="classeSituacao(p)">{{ rotuloSituacao(p) }}</span>
+              <p class="tabular">{{ p.codigo }}<ng-container *ngIf="p.codigoBarras"> · {{ p.codigoBarras }}</ng-container></p>
+              <p>{{ p.categoria || 'Sem categoria' }}<ng-container *ngIf="p.localizacao"> · {{ p.localizacao }}</ng-container></p>
+              <button type="button" class="link-foto" (click)="trocarFoto()">{{ p.temFoto ? 'Trocar foto' : 'Adicionar foto' }}</button>
+              <button type="button" class="link-foto perigo so-web" *ngIf="p.temFoto" (click)="removerFoto()">Remover foto</button>
+            </div>
+          </section>
+
+          <div class="numeros">
+            <section class="card numero">
+              <small>Em estoque</small>
+              <strong>{{ numero(p.quantidadeEstoque) }} {{ unidadeCurta(p.unidadeMedida) }}</strong>
+              <span>mínimo {{ numero(p.estoqueMinimo) }}</span>
+            </section>
+            <section class="card numero">
+              <small>Preço de venda</small>
+              <strong>{{ brl(p.precoVenda) }}</strong>
+              <span>custo {{ brl(p.precoCusto) }}<ng-container *ngIf="margem(p) as m"> · margem {{ m }}</ng-container></span>
+            </section>
+          </div>
+
+          <div class="botoes-mov" *ngIf="p.ativo; else inativo">
+            <ion-button (click)="acoes.movimentar(p, 'ENTRADA')"><ion-icon name="prumo-entrada" slot="start"></ion-icon>Entrada</ion-button>
+            <ion-button class="botao-secundario" (click)="acoes.movimentar(p, 'SAIDA')"><ion-icon name="prumo-saida" slot="start"></ion-icon>Saída</ion-button>
+            <ion-button *ngIf="auth.isAdmin()" class="botao-secundario ajuste" (click)="acoes.movimentar(p, 'AJUSTE')">
+              <ion-icon name="prumo-movimentar" slot="start"></ion-icon>Ajuste
+            </ion-button>
+          </div>
+          <ng-template #inativo>
+            <p class="aviso info">Produto inativo: reative em Editar para registrar entradas e saídas.</p>
+          </ng-template>
+
+          <section class="card detalhes so-web" *ngIf="p.fornecedor || p.descricao">
+            <div class="card-corpo">
+              <p *ngIf="p.fornecedor"><small>Fornecedor</small>{{ p.fornecedor }}</p>
+              <p *ngIf="p.descricao"><small>Descrição</small>{{ p.descricao }}</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="coluna">
+          <div class="titulo-secao">
+            <h2>Movimentações</h2>
+            <a routerLink="/tabs/mais/movimentacoes" [queryParams]="{ produtoId: p.id, produto: p.nome }">Ver todas</a>
+          </div>
+          <div class="lista" *ngIf="movimentacoes().length; else semMov">
+            <div class="linha" *ngFor="let m of movimentacoes()">
+              <span class="icone-mov" [ngClass]="classeMov(m)"><ion-icon [name]="iconeMov(m)"></ion-icon></span>
+              <span class="linha-texto">
+                <span class="linha-titulo">{{ tituloMov(m) }}</span>
+                <span class="linha-sub">{{ m.observacao || m.usuarioNome || '—' }} · {{ dataMov(m) }}</span>
+              </span>
+              <span class="valor" [class.receita]="m.variacao > 0">{{ variacaoMov(m, p) }}</span>
+            </div>
+          </div>
+          <ng-template #semMov>
+            <p class="nada">Nenhuma movimentação ainda. Registre uma entrada para começar o histórico.</p>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>

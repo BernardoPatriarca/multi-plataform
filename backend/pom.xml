@@ -15,11 +15,13 @@
     <artifactId>sistema</artifactId>
     <version>1.0.0</version>
     <name>sistema</name>
-    <description>Sistema de gestao de usuarios - backend</description>
+    <description>Prumo - gestão de estoque e finanças (backend)</description>
 
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <openpdf.version>1.3.43</openpdf.version>
+        <twelvemonkeys.version>3.12.0</twelvemonkeys.version>
     </properties>
 
     <dependencies>
@@ -72,6 +74,20 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Exportação de relatórios em PDF -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
+        </dependency>
+
+        <!-- Leitura de fotos em WebP (o ImageIO do Java só lê JPEG/PNG) -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
 
         <dependency>

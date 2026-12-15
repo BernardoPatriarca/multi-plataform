@@ -1,5 +1,6 @@
 package com.empresa.sistema.repository;
 
+import com.empresa.sistema.entity.Papel;
 import com.empresa.sistema.entity.Usuario;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByLogin(String login);
 
     boolean existsByLogin(String login);
+
+    long countByPapelAndAtivoTrue(Papel papel);
 
     @Query("SELECT u FROM Usuario u WHERE " +
             "(:nome = '' AND :login = '') OR " +

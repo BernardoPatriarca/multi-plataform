@@ -18,11 +18,11 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class ProdutoRequest {
 
-    @NotBlank(message = "Nome e obrigatorio")
+    @NotBlank(message = "Nome é obrigatório")
     @Size(max = 150)
     private String nome;
 
-    @NotBlank(message = "Codigo e obrigatorio")
+    @NotBlank(message = "Código é obrigatório")
     @Size(max = 50)
     private String codigo;
 
@@ -34,23 +34,26 @@ public class ProdutoRequest {
 
     private String descricao;
 
-    @NotNull(message = "Unidade de medida e obrigatoria")
+    @NotNull(message = "Unidade de medida é obrigatória")
     private UnidadeMedida unidadeMedida;
 
-    @NotNull(message = "Preco de custo e obrigatorio")
-    @DecimalMin(value = "0.0", message = "Preco de custo nao pode ser negativo")
+    @NotNull(message = "Preço de custo é obrigatório")
+    @DecimalMin(value = "0.0", message = "Preço de custo não pode ser negativo")
     private BigDecimal precoCusto;
 
-    @NotNull(message = "Preco de venda e obrigatorio")
-    @DecimalMin(value = "0.0", message = "Preco de venda nao pode ser negativo")
+    @NotNull(message = "Preço de venda é obrigatório")
+    @DecimalMin(value = "0.0", message = "Preço de venda não pode ser negativo")
     private BigDecimal precoVenda;
 
-    @NotNull(message = "Quantidade em estoque e obrigatoria")
-    @DecimalMin(value = "0.0", message = "Quantidade em estoque nao pode ser negativa")
+    /**
+     * Usada só no cadastro: vira uma movimentação de ENTRADA (estoque inicial).
+     * Depois disso a quantidade muda apenas por movimentação.
+     */
+    @DecimalMin(value = "0.0", message = "Quantidade em estoque não pode ser negativa")
     private BigDecimal quantidadeEstoque;
 
-    @NotNull(message = "Estoque minimo e obrigatorio")
-    @DecimalMin(value = "0.0", message = "Estoque minimo nao pode ser negativo")
+    @NotNull(message = "Estoque mínimo é obrigatório")
+    @DecimalMin(value = "0.0", message = "Estoque mínimo não pode ser negativo")
     private BigDecimal estoqueMinimo;
 
     @Size(max = 150)

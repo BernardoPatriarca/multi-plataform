@@ -1,0 +1,56 @@
+<div class="busca-topo">
+  <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+  <input #campo type="search" [value]="termo()" (input)="digitar(campo.value)" (keydown.escape)="fechar()"
+         placeholder="Buscar produtos, lançamentos ou usuários" aria-label="Buscar" autocomplete="off" enterkeyhint="search" />
+  <ion-spinner *ngIf="buscando()" name="crescent"></ion-spinner>
+  <button type="button" class="botao-icone" (click)="fechar()" aria-label="Fechar busca">
+    <ion-icon name="close-outline"></ion-icon>
+  </button>
+</div>
+
+<ion-content>
+  <p class="busca-dica" *ngIf="termo().trim().length < 2">
+    Digite pelo menos 2 letras. Produtos aparecem pelo nome, código ou código de barras.
+  </p>
+
+  <p class="busca-dica" *ngIf="termo().trim().length >= 2 && !buscando() && total === 0">
+    Nada encontrado para “{{ termo().trim() }}”.
+  </p>
+
+  <section *ngIf="resultado().produtos.length">
+    <h3 class="grupo-data">Produtos</h3>
+    <button type="button" class="linha clicavel" *ngFor="let p of resultado().produtos" (click)="abrirProduto(p)">
+      <span class="icone-mov info"><ion-icon name="cube-outline"></ion-icon></span>
+      <span class="linha-texto">
+        <span class="linha-titulo">{{ p.nome }}</span>
+        <span class="linha-sub">{{ p.codigo }}<ng-container *ngIf="p.codigoBarras"> · {{ p.codigoBarras }}</ng-container></span>
+      </span>
+      <span class="linha-sub">{{ numero(p.quantidadeEstoque) }} {{ unidadeCurta(p.unidadeMedida) }}</span>
+    </button>
+  </section>
+
+  <section *ngIf="resultado().lancamentos.length">
+    <h3 class="grupo-data">Lançamentos</h3>
+    <button type="button" class="linha clicavel" *ngFor="let l of resultado().lancamentos" (click)="abrirLancamento(l)">
+      <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+        <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+      </span>
+      <span class="linha-texto">
+        <span class="linha-titulo">{{ l.descricao }}</span>
+        <span class="linha-sub">{{ l.categoria || 'Sem categoria' }} · {{ diaMes(l.dataVencimento) }}</span>
+      </span>
+      <span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ l.tipo === 'RECEITA' ? '+ ' : '' }}{{ brl(l.valor) }}</span>
+    </button>
+  </section>
+
+  <section *ngIf="resultado().usuarios.length">
+    <h3 class="grupo-data">Usuários</h3>
+    <button type="button" class="linha clicavel" *ngFor="let u of resultado().usuarios" (click)="abrirUsuario(u)">
+      <span class="avatar-initials">{{ iniciais(u.nome) }}</span>
+      <span class="linha-texto">
+        <span class="linha-titulo">{{ u.nome }}</span>
+        <span class="linha-sub">{{ u.login }}</span>
+      </span>
+    </button>
+  </section>
+</ion-content>

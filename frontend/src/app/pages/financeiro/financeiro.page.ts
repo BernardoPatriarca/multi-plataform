@@ -1,25 +1,30 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import {
-  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-  IonContent, IonSearchbar, IonBadge, IonFab, IonFabButton, IonSpinner,
-  IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel,
-  ModalController, AlertController, ToastController
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSearchbar,
+  IonFab, IonFabButton, IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel,
+  IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonSkeletonText, IonSelect, IonSelectOption
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import {
-  addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-  trendingUpOutline, trendingDownOutline, walletOutline, calendarOutline, cardOutline,
-  moonOutline, sunnyOutline, logOutOutline
-} from 'ionicons/icons';
-import { Lancamento, ResumoFinanceiro } from '../../core/models/lancamento.model';
+import { FORMAS_PAGAMENTO, Lancamento, ResumoFinanceiro, STATUS_LANCAMENTO } from '../../core/models/lancamento.model';
 import { LancamentoService } from '../../core/services/lancamento.service';
-import { LancamentoFormComponent } from './lancamento-form/lancamento-form.component';
+import { AcoesService } from '../../core/services/acoes.service';
 import { AuthService } from '../../core/services/auth.service';
-import { ThemeService } from '../../core/services/theme.service';
+import { HapticsService } from '../../core/services/haptics.service';
+import { MudancasService } from '../../core/services/mudancas.service';
+import { MESES, brl, chipStatus, classeChip, compacto, dataLocal, diaMes, diasAte, hojeIso, isoDe, rotuloChip } from '../../core/utils/formato';
+
+type Situacao = '' | 'vencidos' | 'a-vencer';
+
+interface Grupo {
+  data: string;
+  rotulo: string;
+  itens: Lancamento[];
+}
+
+const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 @Component({
   selector: 'app-financeiro',
@@ -27,183 +32,201 @@ import { ThemeService } from '../../core/services/theme.service';
   templateUrl: './financeiro.page.html',
   styleUrls: ['./financeiro.page.scss'],
   imports: [
-    CommonModule, ReactiveFormsModule,
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-    IonContent, IonSearchbar, IonBadge, IonFab, IonFabButton, IonSpinner,
-    IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel
+    CommonModule, FormsModule,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSearchbar,
+    IonFab, IonFabButton, IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel,
+    IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonSkeletonText, IonSelect, IonSelectOption
   ]
 })
-export class FinanceiroPage implements OnInit {
-  authService = inject(AuthService);
-  themeService = inject(ThemeService);
+export class FinanceiroPage implements OnDestroy {
   private lancamentoService = inject(LancamentoService);
-  private modalController = inject(ModalController);
-  private alertController = inject(AlertController);
-  private toastController = inject(ToastController);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private haptics = inject(HapticsService);
+  acoes = inject(AcoesService);
+  auth = inject(AuthService);
 
-  lancamentos: Lancamento[] = [];
-  resumo: ResumoFinanceiro | null = null;
-  loading = false;
-  page = 0;
-  size = 10;
-  totalPages = 0;
-  totalElements = 0;
-  filtroTipo = '';
+  readonly brl = brl;
+  readonly compacto = compacto;
+  readonly diaMes = diaMes;
+  readonly rotuloChip = rotuloChip;
+  readonly classeChip = classeChip;
+  readonly statusOpcoes = STATUS_LANCAMENTO;
 
-  searchControl = new FormControl('');
-  private searchTerms$ = new Subject<string>();
+  mes = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  tipo = signal<'' | 'RECEITA' | 'DESPESA'>('');
+  status = signal('');
+  termo = signal('');
+  situacao = signal<Situacao>('');
+  buscaAberta = signal(false);
+
+  lancamentos = signal<Lancamento[]>([]);
+  resumo = signal<ResumoFinanceiro | null>(null);
+  carregando = signal(true);
+  pagina = 0;
+  ultimaPagina = true;
+
+  private termos = new Subject<string>();
+  private subs = new Subscription();
 
   constructor() {
-    addIcons({
-      addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-      trendingUpOutline, trendingDownOutline, walletOutline, calendarOutline, cardOutline,
-      moonOutline, sunnyOutline, logOutOutline
-    });
+    this.subs.add(this.route.queryParamMap.subscribe((q) => {
+      const s = q.get('situacao');
+      this.situacao.set(s === 'vencidos' || s === 'a-vencer' ? s : '');
+      this.carregar();
+    }));
+    this.subs.add(this.termos.pipe(debounceTime(300), distinctUntilChanged()).subscribe((t) => {
+      this.termo.set(t);
+      this.carregar();
+    }));
+    this.subs.add(inject(MudancasService).de('lancamentos').subscribe(() => this.carregar()));
   }
 
+  tituloMes = computed(() => {
+    const m = this.mes();
+    const nome = MESES[m.getMonth()];
+    return `${nome[0].toUpperCase()}${nome.slice(1)} ${m.getFullYear()}`;
+  });
 
-  toggleTheme(): void {
-    this.themeService.toggle();
+  tituloSituacao = computed(() =>
+    this.situacao() === 'vencidos' ? 'Contas vencidas' : this.situacao() === 'a-vencer' ? 'Vencem nos próximos 7 dias' : '');
+
+  grupos = computed<Grupo[]>(() => {
+    const mapa = new Map<string, Lancamento[]>();
+    for (const l of this.lancamentos()) {
+      const chave = l.dataVencimento ?? '';
+      if (!mapa.has(chave)) mapa.set(chave, []);
+      mapa.get(chave)!.push(l);
+    }
+    return [...mapa.entries()].map(([data, itens]) => ({ data, rotulo: this.rotuloData(data), itens }));
+  });
+
+  private rotuloData(iso: string): string {
+    if (!iso) return 'Sem vencimento';
+    const dias = diasAte(iso);
+    const base = diaMes(iso);
+    if (dias === 0) return `Hoje, ${base}`;
+    if (dias === 1) return `Amanhã, ${base}`;
+    if (dias === -1) return `Ontem, ${base}`;
+    return `${DIAS_SEMANA[dataLocal(iso).getDay()]}, ${base}`;
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+  private intervalo(): { inicio?: string; fim?: string; status?: string } {
+    if (this.situacao() === 'vencidos') return { status: 'VENCIDO' };
+    if (this.situacao() === 'a-vencer') {
+      const fim = new Date();
+      fim.setDate(fim.getDate() + 7);
+      return { status: 'PENDENTE', inicio: hojeIso(), fim: isoDe(fim) };
+    }
+    const m = this.mes();
+    return { inicio: isoDe(m), fim: isoDe(new Date(m.getFullYear(), m.getMonth() + 1, 0)), status: this.status() || undefined };
   }
 
-  ngOnInit(): void {
-    this.searchTerms$.pipe(
-      debounceTime(400),
-      distinctUntilChanged()
-    ).subscribe(() => {
-      this.page = 0;
-      this.load();
-    });
-
-    this.searchControl.valueChanges.subscribe((value) => {
-      this.searchTerms$.next(value ?? '');
-    });
-
-    this.load();
-    this.loadResumo();
-  }
-
-  filtrarTipo(tipo: string | number | null | undefined): void {
-    this.filtroTipo = tipo ? String(tipo) : '';
-    this.page = 0;
-    this.load();
-  }
-
-  load(): void {
-    this.loading = true;
-    const term = this.searchControl.value ?? '';
-
-    this.lancamentoService.search(term, this.filtroTipo, '', this.page, this.size).subscribe({
-      next: (result) => {
-        this.lancamentos = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        this.loading = false;
+  carregar(evento?: CustomEvent, mais = false): void {
+    if (!mais) {
+      this.pagina = 0;
+      if (!evento) this.carregando.set(true);
+    }
+    const i = this.intervalo();
+    this.lancamentoService.search({
+      termo: this.termo(), tipo: this.tipo(), status: i.status, inicio: i.inicio, fim: i.fim,
+      page: this.pagina, size: 100, sort: 'dataVencimento,asc'
+    }).subscribe({
+      next: (p) => {
+        this.lancamentos.set(mais ? [...this.lancamentos(), ...p.content] : p.content);
+        this.ultimaPagina = p.last;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       },
       error: () => {
-        this.loading = false;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       }
     });
-  }
-
-  loadResumo(): void {
-    this.lancamentoService.resumo().subscribe({
-      next: (resumo) => (this.resumo = resumo)
-    });
-  }
-
-  refresh(event: CustomEvent): void {
-    this.page = 0;
-    this.lancamentoService.search(this.searchControl.value ?? '', this.filtroTipo, '', this.page, this.size).subscribe({
-      next: (result) => {
-        this.lancamentos = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        this.loadResumo();
-        (event.target as HTMLIonRefresherElement).complete();
-      },
-      error: () => (event.target as HTMLIonRefresherElement).complete()
-    });
-  }
-
-  nextPage(): void {
-    if (this.page + 1 < this.totalPages) {
-      this.page++;
-      this.load();
+    if (!mais) {
+      this.lancamentoService.resumo(i.inicio, i.fim).subscribe({ next: (r) => this.resumo.set(r), error: () => undefined });
     }
   }
 
-  prevPage(): void {
-    if (this.page > 0) {
-      this.page--;
-      this.load();
-    }
+  carregarMais(): void {
+    this.pagina++;
+    this.carregar(undefined, true);
   }
 
-  formatarMoeda(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  mudarMes(delta: number): void {
+    const m = this.mes();
+    this.mes.set(new Date(m.getFullYear(), m.getMonth() + delta, 1));
+    this.carregar();
   }
 
-  corStatus(status: string): string {
-    switch (status) {
-      case 'PAGO': return 'success';
-      case 'CANCELADO': return 'medium';
-      case 'VENCIDO': return 'danger';
-      default: return 'warning';
-    }
+  mudarTipo(valor: unknown): void {
+    this.tipo.set((valor as '' | 'RECEITA' | 'DESPESA') ?? '');
+    this.carregar();
   }
 
-  async openForm(lancamento: Lancamento | null): Promise<void> {
-    const modal = await this.modalController.create({
-      component: LancamentoFormComponent,
-      componentProps: { lancamento }
+  mudarStatus(valor: string): void {
+    this.status.set(valor);
+    this.carregar();
+  }
+
+  buscar(texto: string | null | undefined): void {
+    this.termos.next((texto ?? '').trim());
+  }
+
+  limparSituacao(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+  }
+
+  formaLabel(l: Lancamento): string {
+    return FORMAS_PAGAMENTO.find((f) => f.value === l.formaPagamento)?.label ?? 'Sem forma';
+  }
+
+  /** "Vendas · Pix" ou "Parcela 2 de 3 · Boleto" */
+  subtitulo(l: Lancamento): string {
+    const primeiro = l.parcelaTotal && l.recorrencia === 'PARCELADO'
+      ? `Parcela ${l.parcelaNumero} de ${l.parcelaTotal}`
+      : l.categoria || 'Sem categoria';
+    return `${primeiro} · ${this.formaLabel(l)}`;
+  }
+
+  podePagar(l: Lancamento): boolean {
+    return l.status === 'PENDENTE' || l.status === 'VENCIDO';
+  }
+
+  podeExcluir(l: Lancamento): boolean {
+    return this.auth.isAdmin() || l.status !== 'PAGO';
+  }
+
+  vencido(l: Lancamento): boolean {
+    return chipStatus(l) === 'VENCIDO';
+  }
+
+  novo(): void {
+    this.acoes.novoLancamento();
+  }
+
+  async editar(l: Lancamento, sliding?: IonItemSliding): Promise<void> {
+    await sliding?.close();
+    const escopo = await this.acoes.escolherEscopo('editar', l);
+    if (escopo) this.acoes.novoLancamento(l, escopo);
+  }
+
+  async pagar(l: Lancamento, sliding?: IonItemSliding): Promise<void> {
+    await sliding?.close();
+    this.lancamentoService.pagar(l.id).subscribe(() => {
+      this.haptics.sucesso();
+      this.acoes.aviso(`${l.descricao} marcado como pago.`, 'success');
     });
-
-    await modal.present();
-
-    const { role } = await modal.onWillDismiss();
-    if (role === 'saved') {
-      this.load();
-      this.loadResumo();
-    }
   }
 
-  async confirmDelete(lancamento: Lancamento): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'Excluir lancamento',
-      message: `Tem certeza que deseja excluir "${lancamento.descricao}"? Esta acao nao pode ser desfeita.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Excluir',
-          role: 'destructive',
-          handler: () => this.delete(lancamento)
-        }
-      ]
-    });
-
-    await alert.present();
+  async excluir(l: Lancamento, sliding?: IonItemSliding): Promise<void> {
+    await sliding?.close();
+    const escopo = await this.acoes.escolherEscopo('excluir', l);
+    if (!escopo) return;
+    this.lancamentoService.delete(l.id, escopo).subscribe(() => this.acoes.aviso('Lançamento excluído.'));
   }
 
-  private delete(lancamento: Lancamento): void {
-    this.lancamentoService.delete(lancamento.id).subscribe({
-      next: async () => {
-        const toast = await this.toastController.create({
-          message: 'Lancamento excluido com sucesso.',
-          duration: 2500,
-          color: 'success',
-          position: 'top'
-        });
-        toast.present();
-        this.load();
-        this.loadResumo();
-      }
-    });
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 }

@@ -1,0 +1,175 @@
+:host { background: transparent; }
+
+.leitor {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05080F;
+  color: #fff;
+
+  /* No APK a câmera fica atrás da WebView: fundo transparente. */
+  &.com-camera { background: rgba(5, 8, 15, 0.35); }
+}
+:host-context(body:not(.leitor-ativo)) .leitor.com-camera { background: #05080F; }
+
+video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leitor-topo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--ion-safe-area-top) + var(--space-2)) var(--space-3) var(--space-2);
+}
+.leitor-botao {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.leitor-centro {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.moldura {
+  position: relative;
+  width: min(78vw, 340px);
+  aspect-ratio: 3 / 2;
+}
+.canto {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-color: #2DC28E;
+  border-style: solid;
+  border-width: 0;
+}
+.c1 { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 14px; }
+.c2 { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 14px; }
+.c3 { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 14px; }
+.c4 { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 14px; }
+.linha-leitura {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+  background: #2DC28E;
+}
+
+.dica { margin: 0; color: rgba(255, 255, 255, 0.85); text-align: center; }
+.digitar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.folha-leitor {
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+  background: var(--surface-card);
+  color: var(--text-body);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-3) var(--space-5) calc(var(--space-5) + var(--ion-safe-area-bottom));
+  width: 100%;
+  max-width: 560px;
+  align-self: center;
+}
+.alca {
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  margin: 0 auto var(--space-4);
+}
+.aviso-leitor {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--text-sm);
+}
+.rotulo { display: block; font-weight: 600; font-size: var(--text-sm); color: var(--text-strong); margin-bottom: var(--space-2); }
+.campo-codigo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  &:focus-within { border-color: var(--prumo-blue); box-shadow: var(--focus-ring); }
+  ion-icon { color: var(--text-muted); font-size: 20px; }
+  input {
+    flex: 1;
+    height: 48px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-strong);
+    font: inherit;
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.resultado-texto {
+  min-width: 0;
+  strong { display: block; color: var(--text-strong); font-size: var(--text-base); }
+  small { color: var(--text-muted); font-size: var(--text-sm); }
+}
+.botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.ler-outro {
+  display: block;
+  margin: var(--space-3) auto 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--prumo-blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -2,12 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
-  IonIcon, IonSpinner, ToastController
-} from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { personOutline, lockClosedOutline, mailOutline, idCardOutline, personAddOutline } from 'ionicons/icons';
+import { IonContent, IonButton, IonIcon, IonSpinner, ToastController } from '@ionic/angular/standalone';
 import { AuthService } from '../../core/services/auth.service';
 
 function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -21,11 +16,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
   standalone: true,
   templateUrl: './register.page.html',
   styleUrls: ['./register.page.scss'],
-  imports: [
-    CommonModule, ReactiveFormsModule, RouterLink,
-    IonContent, IonCard, IonCardContent, IonItem, IonInput, IonButton,
-    IonIcon, IonSpinner
-  ]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, IonContent, IonButton, IonIcon, IonSpinner]
 })
 export class RegisterPage {
   private fb = inject(FormBuilder);
@@ -34,6 +25,7 @@ export class RegisterPage {
   private toastController = inject(ToastController);
 
   loading = false;
+  mostrarSenha = false;
 
   form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
@@ -47,9 +39,6 @@ export class RegisterPage {
     confirmPassword: ['', [Validators.required]]
   }, { validators: passwordsMatchValidator });
 
-  constructor() {
-    addIcons({ personOutline, lockClosedOutline, mailOutline, idCardOutline, personAddOutline });
-  }
 
   get f() {
     return this.form.controls;
@@ -62,13 +51,14 @@ export class RegisterPage {
     }
 
     this.loading = true;
-    const { confirmPassword, ...payload } = this.form.getRawValue();
+    const { confirmPassword: _confirmacao, ...dados } = this.form.getRawValue();
+    const payload = { ...dados, email: dados.email || undefined };
 
     this.authService.register(payload).subscribe({
       next: async () => {
         this.loading = false;
         const toast = await this.toastController.create({
-          message: 'Conta criada com sucesso! Faca login para continuar.',
+          message: 'Conta criada com sucesso. Faça login para continuar.',
           duration: 3000,
           color: 'success',
           position: 'top'

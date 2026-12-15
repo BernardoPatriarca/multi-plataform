@@ -1,0 +1,122 @@
+// Prumo — tema do Ionic (substitui src/theme/variables.scss)
+// Modo escuro: classe .ion-palette-dark no <html> (Ionic 8, dark.class.css)
+
+:root {
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --ion-color-primary: #1E5BD8;
+  --ion-color-primary-rgb: 30, 91, 216;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1A50BE;
+  --ion-color-primary-tint: #356BDC;
+
+  --ion-color-secondary: #12A877;
+  --ion-color-secondary-rgb: 18, 168, 119;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #109469;
+  --ion-color-secondary-tint: #2AB185;
+
+  --ion-color-tertiary: #0B1F3A;
+  --ion-color-tertiary-rgb: 11, 31, 58;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #0A1B33;
+  --ion-color-tertiary-tint: #23354E;
+
+  --ion-color-success: #0B8A61;
+  --ion-color-success-rgb: 11, 138, 97;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #0A7955;
+  --ion-color-success-tint: #239671;
+
+  --ion-color-warning: #B45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9E4908;
+  --ion-color-warning-tint: #BC6422;
+
+  --ion-color-danger: #C62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #AE2323;
+  --ion-color-danger-tint: #CC3E3E;
+
+  --ion-color-medium: #64748B;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #58667A;
+  --ion-color-medium-tint: #748297;
+
+  --ion-color-light: #EEF2F7;
+  --ion-color-light-rgb: 238, 242, 247;
+  --ion-color-light-contrast: #0F1A2B;
+  --ion-color-light-contrast-rgb: 15, 26, 43;
+  --ion-color-light-shade: #D1D5D9;
+  --ion-color-light-tint: #F0F3F8;
+
+  --ion-color-dark: #0F1A2B;
+  --ion-color-dark-rgb: 15, 26, 43;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0D1726;
+  --ion-color-dark-tint: #273140;
+
+  --ion-background-color: #F5F7FA;
+  --ion-background-color-rgb: 245, 247, 250;
+  --ion-text-color: #0F1A2B;
+  --ion-text-color-rgb: 15, 26, 43;
+  --ion-toolbar-background: #FFFFFF;
+  --ion-toolbar-border-color: #E2E8F0;
+  --ion-tab-bar-background: #FFFFFF;
+  --ion-tab-bar-border-color: #E2E8F0;
+  --ion-tab-bar-color: #64748B;
+  --ion-tab-bar-color-selected: #1E5BD8;
+  --ion-item-background: #FFFFFF;
+  --ion-border-color: #E2E8F0;
+  --ion-card-background: #FFFFFF;
+}
+
+.ion-palette-dark {
+  --ion-color-primary: #4C86F0;
+  --ion-color-primary-rgb: 76, 134, 240;
+  --ion-color-primary-contrast: #0B1220;
+  --ion-color-primary-contrast-rgb: 11, 18, 32;
+  --ion-color-primary-shade: #4376D3;
+  --ion-color-primary-tint: #5E92F2;
+
+  --ion-color-secondary: #2DC28E;
+  --ion-color-secondary-rgb: 45, 194, 142;
+  --ion-color-secondary-contrast: #0B1220;
+  --ion-color-secondary-contrast-rgb: 11, 18, 32;
+  --ion-color-secondary-shade: #28AB7D;
+  --ion-color-secondary-tint: #42C899;
+
+  --ion-color-success: #39D29C;
+  --ion-color-success-rgb: 57, 210, 156;
+  --ion-color-warning: #F2B04B;
+  --ion-color-warning-rgb: 242, 176, 75;
+  --ion-color-warning-contrast: #0B1220;
+  --ion-color-danger: #F26B6B;
+  --ion-color-danger-rgb: 242, 107, 107;
+  --ion-color-danger-contrast: #0B1220;
+
+  --ion-background-color: #0B1220;
+  --ion-background-color-rgb: 11, 18, 32;
+  --ion-text-color: #EEF3FA;
+  --ion-text-color-rgb: 238, 243, 250;
+  --ion-toolbar-background: #111A2B;
+  --ion-toolbar-border-color: #22304A;
+  --ion-tab-bar-background: #111A2B;
+  --ion-tab-bar-border-color: #22304A;
+  --ion-tab-bar-color: #93A3BC;
+  --ion-tab-bar-color-selected: #4C86F0;
+  --ion-item-background: #111A2B;
+  --ion-border-color: #22304A;
+  --ion-card-background: #111A2B;
+}

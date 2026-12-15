@@ -1,115 +1,127 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="ion-no-border so-mobile">
+  <ion-toolbar>
     <ion-title>Estoque</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="toggleTheme()">
-        <ion-icon [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'" slot="icon-only"></ion-icon>
-      </ion-button>
-      <ion-button (click)="logout()">
-        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      <ion-button (click)="acoes.escanear()" aria-label="Escanear código de barras">
+        <ion-icon slot="icon-only" name="prumo-escanear"></ion-icon>
       </ion-button>
     </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar class="hero-toolbar">
-    <ion-searchbar
-      [formControl]="searchControl"
-      placeholder="Buscar por nome ou codigo"
-      debounce="0"
-      class="custom-searchbar"
-    ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="list-summary" *ngIf="!loading">
-    {{ totalElements }} {{ totalElements === 1 ? 'produto encontrado' : 'produtos encontrados' }}
-  </div>
-
-  <div class="loading-wrapper" *ngIf="loading">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
-
-  <div class="empty-state" *ngIf="!loading && produtos.length === 0">
-    <ion-icon name="cube-outline"></ion-icon>
-    <p>Nenhum produto encontrado.</p>
-  </div>
-
-  <div class="produtos-grid" *ngIf="!loading && produtos.length > 0">
-    <div class="produto-card fade-in-item" *ngFor="let produto of produtos">
-      <div class="produto-card-top">
-        <div class="produto-icon" [class.inactive]="!produto.ativo">
-          <ion-icon name="cube-outline"></ion-icon>
-        </div>
-        <div class="produto-main-info">
-          <h2>{{ produto.nome }}</h2>
-          <p class="codigo-line"><ion-icon name="pricetag-outline"></ion-icon>{{ produto.codigo }} &middot; {{ produto.unidadeMedida }}</p>
-        </div>
-        <div class="badges-col">
-          <ion-badge [color]="produto.ativo ? 'success' : 'medium'" class="status-badge">
-            {{ produto.ativo ? 'Ativo' : 'Inativo' }}
-          </ion-badge>
-          <ion-badge *ngIf="produto.estoqueBaixo" color="warning" class="status-badge">
-            <ion-icon name="alert-circle-outline"></ion-icon> Estoque baixo
-          </ion-badge>
-        </div>
+  <div class="pagina">
+    <header class="cabecalho-pagina so-web">
+      <div>
+        <h1>Estoque</h1>
+        <p *ngIf="contagem() as c">{{ c.todos }} {{ c.todos === 1 ? 'produto' : 'produtos' }}<ng-container *ngIf="valorCusto() !== null"> · valor de custo {{ brl(valorCusto()) }}</ng-container></p>
       </div>
-
-      <div class="produto-card-details">
-        <div class="detail-row">
-          <span class="detail-label">Custo</span>
-          <span>{{ formatarMoeda(produto.precoCusto) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Venda</span>
-          <span>{{ formatarMoeda(produto.precoVenda) }}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Estoque</span>
-          <span>{{ produto.quantidadeEstoque }} {{ produto.unidadeMedida }} (min. {{ produto.estoqueMinimo }})</span>
-        </div>
-        <div class="detail-row" *ngIf="produto.categoria">
-          <span class="detail-label">Categoria</span>
-          <span>{{ produto.categoria }}</span>
-        </div>
-        <div class="detail-row" *ngIf="produto.fornecedor">
-          <ion-icon name="business-outline"></ion-icon>
-          <span>{{ produto.fornecedor }}</span>
-        </div>
-        <div class="detail-row" *ngIf="produto.localizacao">
-          <ion-icon name="location-outline"></ion-icon>
-          <span>{{ produto.localizacao }}</span>
-        </div>
+      <div class="acoes">
+        <ion-button class="botao-secundario" (click)="acoes.escanear()">
+          <ion-icon name="prumo-escanear" slot="start"></ion-icon>Escanear
+        </ion-button>
+        <ion-button class="botao-secundario" (click)="acoes.exportar('estoque')">
+          <ion-icon name="prumo-exportar" slot="start"></ion-icon>Exportar
+        </ion-button>
+        <ion-button (click)="novo()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>Novo produto
+        </ion-button>
       </div>
+    </header>
 
-      <div class="produto-card-actions">
-        <ion-button fill="clear" size="small" (click)="openForm(produto)">
-          <ion-icon name="create-outline" slot="start" color="primary"></ion-icon>
-          Editar
-        </ion-button>
-        <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(produto)">
-          <ion-icon name="trash-outline" slot="start"></ion-icon>
-          Excluir
-        </ion-button>
+    <div class="filtros">
+      <ion-searchbar placeholder="Nome, código ou código de barras" [debounce]="0" (ionInput)="buscar($event.detail.value)"
+                     aria-label="Buscar produto por nome, código ou código de barras"></ion-searchbar>
+      <ion-select class="filtro-select" [value]="categoria" (ionChange)="mudarCategoria($event.detail.value)"
+                  interface="popover" aria-label="Categoria" placeholder="Todas as categorias">
+        <ion-select-option value="">Todas as categorias</ion-select-option>
+        <ion-select-option *ngFor="let c of categorias()" [value]="c">{{ c }}</ion-select-option>
+      </ion-select>
+      <div class="rolar-x segmento-situacao">
+        <ion-segment [value]="situacao()" (ionChange)="mudarSituacao($event.detail.value)" [scrollable]="true" aria-label="Situação">
+          <ion-segment-button value=""><ion-label>Todos</ion-label></ion-segment-button>
+          <ion-segment-button value="ABAIXO_MINIMO"><ion-label>Abaixo do mínimo · {{ contagem()?.abaixoMinimo ?? 0 }}</ion-label></ion-segment-button>
+          <ion-segment-button value="SEM_ESTOQUE"><ion-label>Sem estoque · {{ contagem()?.semEstoque ?? 0 }}</ion-label></ion-segment-button>
+          <ion-segment-button value="INATIVOS"><ion-label>Inativos</ion-label></ion-segment-button>
+        </ion-segment>
       </div>
     </div>
+
+    <div class="lista" *ngIf="carregando()">
+      <div class="esqueleto-linha" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
+        <div style="flex: 1">
+          <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 25%"></ion-skeleton-text>
+        </div>
+        <ion-skeleton-text animated style="width: 80px"></ion-skeleton-text>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!carregando() && !produtos().length">
+      <ion-icon name="cube-outline"></ion-icon>
+      <ng-container *ngIf="termo || categoria || situacao(); else semProdutos">
+        <p>Nenhum produto com esses filtros.</p>
+      </ng-container>
+      <ng-template #semProdutos>
+        <p>Nenhum produto cadastrado. Cadastre o primeiro ou escaneie o código de barras de um produto.</p>
+        <ion-button (click)="novo()">Cadastrar produto</ion-button>
+      </ng-template>
+    </div>
+
+    <ng-container *ngIf="!carregando() && produtos().length">
+      <div class="tabela-wrap so-web">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Produto</th><th>Categoria</th><th>Estoque / mínimo</th><th class="num">Preço de venda</th>
+              <th>Situação</th><th class="acoes-celula"><span class="sr-only">Movimentar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clicavel" *ngFor="let p of produtos()" (click)="abrir(p)">
+              <td><strong class="nome">{{ p.nome }}</strong><small class="codigo">{{ p.codigo }}</small></td>
+              <td>{{ p.categoria || 'Sem categoria' }}</td>
+              <td>
+                <span class="tabular">{{ numero(p.quantidadeEstoque) }} / {{ numero(p.estoqueMinimo) }} {{ unidadeCurta(p.unidadeMedida) }}</span>
+                <div class="barra-estoque" [ngClass]="classeBarra(p)" aria-hidden="true"><span [style.width.%]="barra(p)"></span></div>
+              </td>
+              <td class="num">{{ brl(p.precoVenda) }}</td>
+              <td><span class="chip" [ngClass]="classeSituacao(p)">{{ rotuloSituacao(p) }}</span></td>
+              <td class="acoes-celula">
+                <button type="button" class="botao-icone" *ngIf="p.ativo" (click)="movimentar(p, $event)"
+                        [attr.aria-label]="'Movimentar ' + p.nome" title="Entrada ou saída">
+                  <ion-icon name="prumo-movimentar"></ion-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lista so-mobile">
+        <button type="button" class="linha clicavel" *ngFor="let p of produtos()" (click)="abrir(p)">
+          <span class="linha-texto">
+            <span class="linha-titulo">{{ p.nome }}</span>
+            <span class="linha-sub">{{ p.codigo }} · {{ p.categoria || 'Sem categoria' }}</span>
+            <div class="barra-estoque" [ngClass]="classeBarra(p)" aria-hidden="true"><span [style.width.%]="barra(p)"></span></div>
+          </span>
+          <span class="linha-fim">
+            <span class="valor">{{ numero(p.quantidadeEstoque) }} {{ unidadeCurta(p.unidadeMedida) }}</span>
+            <span class="chip" [ngClass]="classeSituacao(p)">{{ rotuloSituacao(p) }}</span>
+          </span>
+        </button>
+      </div>
+
+      <ion-button *ngIf="!ultimaPagina" expand="block" fill="clear" (click)="carregarMais()">Carregar mais</ion-button>
+    </ng-container>
   </div>
 
-  <div class="pagination" *ngIf="!loading && totalPages > 1">
-    <ion-button fill="clear" [disabled]="page === 0" (click)="prevPage()">
-      <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
-    </ion-button>
-    <span>Pagina {{ page + 1 }} de {{ totalPages }}</span>
-    <ion-button fill="clear" [disabled]="page + 1 >= totalPages" (click)="nextPage()">
-      <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
-    </ion-button>
-  </div>
-
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="openForm(null)" class="gradient-fab">
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="so-mobile">
+    <ion-fab-button (click)="novo()" aria-label="Novo produto">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

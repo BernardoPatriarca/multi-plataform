@@ -33,6 +33,8 @@ public class ProdutoResponse {
     private String localizacao;
     private Boolean ativo;
     private Boolean estoqueBaixo;
+    private Boolean temFoto;
+    private LocalDateTime fotoAtualizadaEm;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;
 
@@ -53,6 +55,8 @@ public class ProdutoResponse {
                 .localizacao(produto.getLocalizacao())
                 .ativo(produto.getAtivo())
                 .estoqueBaixo(produto.getQuantidadeEstoque().compareTo(produto.getEstoqueMinimo()) <= 0)
+                .temFoto(produto.getFotoArquivo() != null)
+                .fotoAtualizadaEm(produto.getFotoAtualizadaEm())
                 .dataCriacao(produto.getDataCriacao())
                 .dataAtualizacao(produto.getDataAtualizacao())
                 .build();

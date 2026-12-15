@@ -4,6 +4,7 @@ import com.empresa.sistema.dto.LoginRequest;
 import com.empresa.sistema.dto.LoginResponse;
 import com.empresa.sistema.dto.RegisterRequest;
 import com.empresa.sistema.dto.UsuarioResponse;
+import com.empresa.sistema.entity.Papel;
 import com.empresa.sistema.entity.Usuario;
 import com.empresa.sistema.exception.BusinessException;
 import com.empresa.sistema.repository.UsuarioRepository;
@@ -31,7 +32,7 @@ public class AuthService {
     @Transactional
     public UsuarioResponse register(RegisterRequest request) {
         if (usuarioRepository.existsByLogin(request.getLogin())) {
-            throw new BusinessException("Ja existe um usuario cadastrado com este login");
+            throw new BusinessException("Já existe um usuário cadastrado com este login");
         }
 
         Usuario usuario = Usuario.builder()
@@ -40,6 +41,8 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .email(request.getEmail())
                 .ativo(true)
+                // O primeiro usuário cadastrado vira ADMIN; os seguintes entram como OPERADOR.
+                .papel(usuarioRepository.count() == 0 ? Papel.ADMIN : Papel.OPERADOR)
                 .build();
 
         Usuario salvo = usuarioRepository.save(usuario);
@@ -67,7 +70,7 @@ public class AuthService {
         loginAttemptService.registerSuccess(request.getLogin());
 
         Usuario usuario = usuarioRepository.findByLogin(request.getLogin())
-                .orElseThrow(() -> new BusinessException("Usuario nao encontrado"));
+                .orElseThrow(() -> new BusinessException("Usuário não encontrado"));
 
         UserDetails userDetails = org.springframework.security.core.userdetails.User
                 .withUsername(usuario.getLogin())

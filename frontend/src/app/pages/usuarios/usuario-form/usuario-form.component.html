@@ -1,8 +1,8 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar class="form-toolbar">
-    <ion-title>{{ isEdit ? 'Editar usuario' : 'Novo usuario' }}</ion-title>
+  <ion-toolbar>
+    <ion-title>{{ isEdit ? 'Editar usuário' : 'Novo usuário' }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="dismiss()">
+      <ion-button (click)="dismiss()" aria-label="Fechar">
         <ion-icon name="close-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -14,16 +14,16 @@
     <p class="section-label">Dados pessoais</p>
 
     <ion-item fill="outline" class="ion-margin-bottom">
-      <ion-icon name="id-card-outline" slot="start" color="medium"></ion-icon>
+      <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
       <ion-input label="Nome" labelPlacement="floating" formControlName="nome" type="text" autocomplete="off"></ion-input>
     </ion-item>
     <div class="form-error" *ngIf="f.nome.touched && f.nome.invalid">Informe o nome.</div>
 
     <ion-item fill="outline" class="ion-margin-top">
       <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
-      <ion-input label="Email" labelPlacement="floating" formControlName="email" type="email" autocomplete="off"></ion-input>
+      <ion-input label="E-mail" labelPlacement="floating" formControlName="email" type="email" autocomplete="off"></ion-input>
     </ion-item>
-    <div class="form-error" *ngIf="f.email.touched && f.email.invalid">Email invalido.</div>
+    <div class="form-error" *ngIf="f.email.touched && f.email.invalid">E-mail inválido.</div>
 
     <p class="section-label">Acesso</p>
 
@@ -44,18 +44,25 @@
       ></ion-input>
     </ion-item>
     <div class="form-error" *ngIf="f.password.touched && f.password.invalid">
-      Senha deve ter no minimo 8 caracteres, com letras e numeros.
+      Senha deve ter no mínimo 8 caracteres, com letras e números.
     </div>
+
+    <ion-item fill="outline" class="ion-margin-top">
+      <ion-select label="Papel" labelPlacement="floating" formControlName="papel" interface="popover">
+        <ion-select-option *ngFor="let p of papeis" [value]="p.value">{{ p.label }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <p class="nota-papel">Operador lança e movimenta, mas não gerencia usuários, não exclui lançamentos pagos e não faz ajuste de inventário.</p>
 
     <ion-item class="ion-margin-top" lines="none">
       <ion-icon name="checkmark-circle-outline" slot="start" [color]="f.ativo.value ? 'success' : 'medium'"></ion-icon>
-      <ion-label>Usuario ativo</ion-label>
-      <ion-toggle formControlName="ativo" slot="end"></ion-toggle>
+      <ion-label>Usuário ativo</ion-label>
+      <ion-toggle formControlName="ativo" slot="end" aria-label="Usuário ativo"></ion-toggle>
     </ion-item>
 
     <p class="form-error banner" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-    <ion-button expand="block" type="submit" class="ion-margin-top submit-btn" [disabled]="loading">
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="loading">
       <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
       <ion-icon *ngIf="!loading" name="save-outline" slot="start"></ion-icon>
       Salvar

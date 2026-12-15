@@ -1,0 +1,104 @@
+<ion-header class="ion-no-border so-mobile">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/mais" text="" aria-label="Voltar"></ion-back-button></ion-buttons>
+    <ion-title>Movimentações</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="pagina">
+    <header class="cabecalho-pagina so-web">
+      <div>
+        <h1>Movimentações</h1>
+        <p>Entradas, saídas e ajustes de estoque. A quantidade dos produtos só muda por aqui.</p>
+      </div>
+      <div class="acoes">
+        <ion-button class="botao-secundario" (click)="acoes.escanear()"><ion-icon name="prumo-escanear" slot="start"></ion-icon>Escanear</ion-button>
+        <ion-button (click)="acoes.movimentar()"><ion-icon name="add-outline" slot="start"></ion-icon>Nova movimentação</ion-button>
+      </div>
+    </header>
+
+    <div class="filtro-produto" *ngIf="produtoId">
+      <span>{{ produtoNome() || 'Produto' }}</span>
+      <button type="button" (click)="limparProduto()" aria-label="Mostrar todos os produtos"><ion-icon name="close-outline"></ion-icon></button>
+    </div>
+
+    <div class="filtros">
+      <div class="rolar-x">
+        <ion-segment [value]="tipo" (ionChange)="mudarTipo($event.detail.value)" [scrollable]="true" aria-label="Tipo">
+          <ion-segment-button value=""><ion-label>Todas</ion-label></ion-segment-button>
+          <ion-segment-button value="ENTRADA"><ion-label>Entradas</ion-label></ion-segment-button>
+          <ion-segment-button value="SAIDA"><ion-label>Saídas</ion-label></ion-segment-button>
+          <ion-segment-button value="AJUSTE"><ion-label>Ajustes</ion-label></ion-segment-button>
+        </ion-segment>
+      </div>
+      <ion-searchbar *ngIf="!produtoId" placeholder="Produto ou código" [debounce]="0" (ionInput)="buscar($event.detail.value)"
+                     aria-label="Buscar por produto ou código"></ion-searchbar>
+      <label class="data">De <input type="date" [(ngModel)]="inicio" (change)="carregar()" /></label>
+      <label class="data">Até <input type="date" [(ngModel)]="fim" (change)="carregar()" /></label>
+    </div>
+
+    <div class="lista" *ngIf="carregando()">
+      <div class="esqueleto-linha" *ngFor="let i of [1, 2, 3, 4, 5]">
+        <ion-skeleton-text animated style="width: 40px; height: 40px"></ion-skeleton-text>
+        <div style="flex: 1"><ion-skeleton-text animated style="width: 50%"></ion-skeleton-text><ion-skeleton-text animated style="width: 30%"></ion-skeleton-text></div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!carregando() && !itens().length">
+      <ion-icon name="prumo-movimentar"></ion-icon>
+      <p>Nenhuma movimentação encontrada. Registre uma entrada quando chegar mercadoria ou uma saída a cada venda.</p>
+      <ion-button (click)="acoes.movimentar()">Registrar movimentação</ion-button>
+    </div>
+
+    <ng-container *ngIf="!carregando() && itens().length">
+      <div class="tabela-wrap so-web">
+        <table class="tabela">
+          <thead>
+            <tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="num">Quantidade</th><th class="num">Saldo</th><th>Usuário</th><th>Observação</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of itens()" class="clicavel" [routerLink]="['/tabs/estoque/produto', m.produtoId]">
+              <td class="tabular">{{ data(m) }}</td>
+              <td><strong class="nome">{{ m.produtoNome }}</strong><small class="codigo">{{ m.produtoCodigo }}</small></td>
+              <td>
+                <div class="celula-principal">
+                  <span class="icone-mov" [ngClass]="classe(m)"><ion-icon [name]="icone(m)"></ion-icon></span>
+                  <span>{{ rotuloTipo(m.tipo) }} · {{ rotuloMotivo(m.motivo).toLowerCase() }}</span>
+                </div>
+              </td>
+              <td class="num"><span class="valor" [class.receita]="m.variacao > 0">{{ variacao(m) }}</span></td>
+              <td class="num">{{ numero(m.saldoAnterior) }} → {{ numero(m.saldoPosterior) }}</td>
+              <td>{{ m.usuarioNome || '—' }}</td>
+              <td class="obs">{{ m.observacao || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lista so-mobile">
+        <a class="linha clicavel" *ngFor="let m of itens()" [routerLink]="['/tabs/estoque/produto', m.produtoId]">
+          <span class="icone-mov" [ngClass]="classe(m)"><ion-icon [name]="icone(m)"></ion-icon></span>
+          <span class="linha-texto">
+            <span class="linha-titulo">{{ m.produtoNome }}</span>
+            <span class="linha-sub">{{ rotuloTipo(m.tipo) }} · {{ rotuloMotivo(m.motivo).toLowerCase() }} · {{ data(m) }}</span>
+          </span>
+          <span class="linha-fim">
+            <span class="valor" [class.receita]="m.variacao > 0">{{ variacao(m) }}</span>
+            <span class="linha-sub">saldo {{ numero(m.saldoPosterior) }}</span>
+          </span>
+        </a>
+      </div>
+
+      <ion-button *ngIf="!ultimaPagina" expand="block" fill="clear" (click)="carregarMais()">Carregar mais</ion-button>
+    </ng-container>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="so-mobile">
+    <ion-fab-button (click)="acoes.movimentar()" aria-label="Nova movimentação"><ion-icon name="add-outline"></ion-icon></ion-fab-button>
+  </ion-fab>
+</ion-content>

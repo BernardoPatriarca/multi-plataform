@@ -6,11 +6,10 @@ import {
   IonItem, IonInput, IonTextarea, IonLabel, IonSpinner, IonSelect, IonSelectOption,
   IonSegment, IonSegmentButton, IonGrid, IonRow, IonCol, ModalController
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { closeOutline, saveOutline, trendingUpOutline, trendingDownOutline } from 'ionicons/icons';
 import {
-  FORMAS_PAGAMENTO, Lancamento, LancamentoRequest, STATUS_LANCAMENTO
+  EscopoGrupo, FORMAS_PAGAMENTO, Lancamento, LancamentoRequest, Repeticao, STATUS_LANCAMENTO
 } from '../../../core/models/lancamento.model';
+import { brl, hojeIso } from '../../../core/utils/formato';
 import { LancamentoService } from '../../../core/services/lancamento.service';
 
 @Component({
@@ -27,6 +26,8 @@ import { LancamentoService } from '../../../core/services/lancamento.service';
 })
 export class LancamentoFormComponent implements OnInit {
   @Input() lancamento: Lancamento | null = null;
+  /** Ao editar um lançamento parcelado/recorrente: quais itens do grupo recebem a alteração. */
+  @Input() escopo: EscopoGrupo = 'ESTE';
 
   private fb = inject(FormBuilder);
   private lancamentoService = inject(LancamentoService);
@@ -46,11 +47,22 @@ export class LancamentoFormComponent implements OnInit {
     status: ['PENDENTE', [Validators.required]],
     dataVencimento: [''],
     dataPagamento: [''],
-    observacoes: ['']
+    observacoes: [''],
+    repeticao: ['NAO_REPETE' as Repeticao],
+    parcelas: [2, [Validators.min(2), Validators.max(48)]]
   });
 
-  constructor() {
-    addIcons({ closeOutline, saveOutline, trendingUpOutline, trendingDownOutline });
+  get textoEscopo(): string {
+    return this.escopo === 'TODOS' ? 'todos os lançamentos do grupo'
+      : this.escopo === 'PROXIMOS' ? 'este e os próximos lançamentos do grupo' : 'só este lançamento';
+  }
+
+  /** "3x de R$ 2.150,00" */
+  get previaParcelas(): string {
+    const { valor, parcelas, repeticao } = this.form.getRawValue();
+    if (repeticao === 'MENSAL') return `12 lançamentos de ${brl(valor)}, um por mês`;
+    if (repeticao !== 'PARCELADO' || !parcelas || parcelas < 2) return '';
+    return `${parcelas}x de ${brl(Math.floor((Number(valor) / parcelas) * 100) / 100)} (centavos que sobram vão na 1ª)`;
   }
 
   get isEdit(): boolean {
@@ -74,6 +86,8 @@ export class LancamentoFormComponent implements OnInit {
         dataPagamento: this.lancamento.dataPagamento ?? '',
         observacoes: this.lancamento.observacoes ?? ''
       });
+    } else {
+      this.form.patchValue({ dataVencimento: hojeIso() });
     }
   }
 
@@ -103,8 +117,23 @@ export class LancamentoFormComponent implements OnInit {
       observacoes: raw.observacoes || undefined
     };
 
+    if (!this.isEdit && raw.repeticao !== 'NAO_REPETE') {
+      if (!raw.dataVencimento) {
+        this.loading = false;
+        this.errorMessage = 'Informe a data de vencimento da primeira parcela.';
+        return;
+      }
+      if (raw.repeticao === 'PARCELADO' && (!raw.parcelas || raw.parcelas < 2 || raw.parcelas > 48)) {
+        this.loading = false;
+        this.errorMessage = 'O parcelamento vai de 2 a 48 parcelas.';
+        return;
+      }
+      payload.repeticao = raw.repeticao;
+      payload.parcelas = raw.repeticao === 'PARCELADO' ? raw.parcelas : undefined;
+    }
+
     const request$ = this.isEdit
-      ? this.lancamentoService.update(this.lancamento!.id, payload)
+      ? this.lancamentoService.update(this.lancamento!.id, payload, this.escopo)
       : this.lancamentoService.create(payload);
 
     request$.subscribe({
@@ -114,7 +143,7 @@ export class LancamentoFormComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Nao foi possivel salvar o lancamento.';
+        this.errorMessage = err.error?.message || 'Não foi possível salvar o lançamento.';
       }
     });
   }

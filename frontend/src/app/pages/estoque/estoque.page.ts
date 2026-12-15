@@ -1,25 +1,21 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import {
-  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-  IonContent, IonSearchbar, IonBadge, IonFab, IonFabButton, IonSpinner,
-  IonRefresher, IonRefresherContent,
-  ModalController, AlertController, ToastController
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSearchbar, IonFab, IonFabButton,
+  IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel, IonSkeletonText, IonSelect, IonSelectOption
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
 import {
-  addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-  cubeOutline, pricetagOutline, alertCircleOutline, businessOutline, locationOutline,
-  moonOutline, sunnyOutline, logOutOutline
-} from 'ionicons/icons';
-import { Produto } from '../../core/models/produto.model';
+  Produto, ProdutoContagem, SituacaoFiltro, SituacaoProduto, situacaoProduto, unidadeCurta
+} from '../../core/models/produto.model';
 import { ProdutoService } from '../../core/services/produto.service';
-import { ProdutoFormComponent } from './produto-form/produto-form.component';
-import { AuthService } from '../../core/services/auth.service';
-import { ThemeService } from '../../core/services/theme.service';
+import { RelatorioService } from '../../core/services/relatorio.service';
+import { AcoesService } from '../../core/services/acoes.service';
+import { MudancasService } from '../../core/services/mudancas.service';
+import { brl, numero } from '../../core/utils/formato';
+
+const SITUACOES: SituacaoFiltro[] = ['', 'ABAIXO_MINIMO', 'SEM_ESTOQUE', 'INATIVOS'];
 
 @Component({
   selector: 'app-estoque',
@@ -27,155 +23,131 @@ import { ThemeService } from '../../core/services/theme.service';
   templateUrl: './estoque.page.html',
   styleUrls: ['./estoque.page.scss'],
   imports: [
-    CommonModule, ReactiveFormsModule,
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-    IonContent, IonSearchbar, IonBadge, IonFab, IonFabButton, IonSpinner,
-    IonRefresher, IonRefresherContent
+    CommonModule,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSearchbar, IonFab, IonFabButton,
+    IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton, IonLabel, IonSkeletonText, IonSelect, IonSelectOption
   ]
 })
-export class EstoquePage implements OnInit {
-  authService = inject(AuthService);
-  themeService = inject(ThemeService);
+export class EstoquePage implements OnDestroy {
   private produtoService = inject(ProdutoService);
-  private modalController = inject(ModalController);
-  private alertController = inject(AlertController);
-  private toastController = inject(ToastController);
+  private relatorioService = inject(RelatorioService);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
+  acoes = inject(AcoesService);
 
-  produtos: Produto[] = [];
-  loading = false;
-  page = 0;
-  size = 10;
-  totalPages = 0;
-  totalElements = 0;
+  readonly brl = brl;
+  readonly numero = numero;
+  readonly unidadeCurta = unidadeCurta;
 
-  searchControl = new FormControl('');
-  private searchTerms$ = new Subject<string>();
+  produtos = signal<Produto[]>([]);
+  contagem = signal<ProdutoContagem | null>(null);
+  categorias = signal<string[]>([]);
+  valorCusto = signal<number | null>(null);
+  carregando = signal(true);
+
+  termo = '';
+  categoria = '';
+  situacao = signal<SituacaoFiltro>('');
+  pagina = 0;
+  ultimaPagina = true;
+
+  private termos = new Subject<string>();
+  private subs = new Subscription();
 
   constructor() {
-    addIcons({
-      addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-      cubeOutline, pricetagOutline, alertCircleOutline, businessOutline, locationOutline,
-      moonOutline, sunnyOutline, logOutOutline
-    });
+    this.subs.add(this.route.queryParamMap.subscribe((q) => {
+      const s = (q.get('situacao') ?? '') as SituacaoFiltro;
+      this.situacao.set(SITUACOES.includes(s) ? s : '');
+      this.carregar();
+    }));
+    this.subs.add(this.termos.pipe(debounceTime(300), distinctUntilChanged()).subscribe((t) => {
+      this.termo = t;
+      this.carregar();
+    }));
+    this.subs.add(inject(MudancasService).de('produtos').subscribe(() => this.carregar()));
   }
 
-  toggleTheme(): void {
-    this.themeService.toggle();
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  ngOnInit(): void {
-    this.searchTerms$.pipe(
-      debounceTime(400),
-      distinctUntilChanged()
-    ).subscribe(() => {
-      this.page = 0;
-      this.load();
-    });
-
-    this.searchControl.valueChanges.subscribe((value) => {
-      this.searchTerms$.next(value ?? '');
-    });
-
-    this.load();
-  }
-
-  load(): void {
-    this.loading = true;
-    const term = this.searchControl.value ?? '';
-
-    this.produtoService.search(term, '', this.page, this.size).subscribe({
-      next: (result) => {
-        this.produtos = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        this.loading = false;
+  carregar(evento?: CustomEvent, mais = false): void {
+    if (!mais) {
+      this.pagina = 0;
+      if (!evento) this.carregando.set(true);
+      this.produtoService.contagem().subscribe({ next: (c) => this.contagem.set(c), error: () => undefined });
+      this.produtoService.categorias().subscribe({ next: (c) => this.categorias.set(c), error: () => undefined });
+      this.relatorioService.dashboard('MES').subscribe({ next: (d) => this.valorCusto.set(d.valorCustoEstoque), error: () => undefined });
+    }
+    this.produtoService.search(this.termo, this.categoria, this.situacao(), this.pagina, 30).subscribe({
+      next: (p) => {
+        this.produtos.set(mais ? [...this.produtos(), ...p.content] : p.content);
+        this.ultimaPagina = p.last;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       },
       error: () => {
-        this.loading = false;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       }
     });
   }
 
-  refresh(event: CustomEvent): void {
-    this.page = 0;
-    this.produtoService.search(this.searchControl.value ?? '', '', this.page, this.size).subscribe({
-      next: (result) => {
-        this.produtos = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        (event.target as HTMLIonRefresherElement).complete();
-      },
-      error: () => (event.target as HTMLIonRefresherElement).complete()
-    });
+  carregarMais(): void {
+    this.pagina++;
+    this.carregar(undefined, true);
   }
 
-  nextPage(): void {
-    if (this.page + 1 < this.totalPages) {
-      this.page++;
-      this.load();
-    }
+  buscar(texto: string | null | undefined): void {
+    this.termos.next((texto ?? '').trim());
   }
 
-  prevPage(): void {
-    if (this.page > 0) {
-      this.page--;
-      this.load();
-    }
+  mudarCategoria(valor: string): void {
+    this.categoria = valor ?? '';
+    this.carregar();
   }
 
-  formatarMoeda(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  mudarSituacao(valor: unknown): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: valor ? { situacao: valor } : {} });
   }
 
-  async openForm(produto: Produto | null): Promise<void> {
-    const modal = await this.modalController.create({
-      component: ProdutoFormComponent,
-      componentProps: { produto }
-    });
-
-    await modal.present();
-
-    const { role } = await modal.onWillDismiss();
-    if (role === 'saved') {
-      this.load();
-    }
+  situacaoDe(p: Produto): SituacaoProduto {
+    return situacaoProduto(p);
   }
 
-  async confirmDelete(produto: Produto): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'Excluir produto',
-      message: `Tem certeza que deseja excluir "${produto.nome}"? Esta acao nao pode ser desfeita.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Excluir',
-          role: 'destructive',
-          handler: () => this.delete(produto)
-        }
-      ]
-    });
-
-    await alert.present();
+  rotuloSituacao(p: Produto): string {
+    return { NORMAL: 'Normal', ABAIXO_MINIMO: 'Abaixo do mínimo', SEM_ESTOQUE: 'Sem estoque', INATIVO: 'Inativo' }[situacaoProduto(p)];
   }
 
-  private delete(produto: Produto): void {
-    this.produtoService.delete(produto.id).subscribe({
-      next: async () => {
-        const toast = await this.toastController.create({
-          message: 'Produto excluido com sucesso.',
-          duration: 2500,
-          color: 'success',
-          position: 'top'
-        });
-        toast.present();
-        this.load();
-      }
-    });
+  classeSituacao(p: Produto): string {
+    return { NORMAL: 'chip-success', ABAIXO_MINIMO: 'chip-warning', SEM_ESTOQUE: 'chip-danger', INATIVO: 'chip-neutral' }[situacaoProduto(p)];
+  }
+
+  /** Preenchimento da barra: estoque em relação ao dobro do mínimo (no mínimo exato, meia barra). */
+  barra(p: Produto): number {
+    const min = Number(p.estoqueMinimo);
+    const qtd = Number(p.quantidadeEstoque);
+    if (qtd <= 0) return 0;
+    if (min <= 0) return 100;
+    return Math.min(100, Math.max(4, (qtd / (min * 2)) * 100));
+  }
+
+  classeBarra(p: Produto): string {
+    const s = situacaoProduto(p);
+    return s === 'SEM_ESTOQUE' ? 'zerado' : s === 'ABAIXO_MINIMO' ? 'baixo' : '';
+  }
+
+  abrir(p: Produto): void {
+    this.router.navigate(['/tabs/estoque/produto', p.id]);
+  }
+
+  movimentar(p: Produto, evento: Event): void {
+    evento.stopPropagation();
+    this.acoes.movimentar(p, 'ENTRADA');
+  }
+
+  async novo(): Promise<void> {
+    const p = await this.acoes.novoProduto();
+    if (p) this.abrir(p);
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 }

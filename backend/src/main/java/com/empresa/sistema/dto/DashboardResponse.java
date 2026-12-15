@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Getter
@@ -34,4 +35,28 @@ public class DashboardResponse {
     private List<CategoriaValorResponse> receitasPorCategoria;
     private List<CategoriaValorResponse> estoquePorCategoria;
     private List<ProdutoEstoqueBaixoResponse> produtosEstoqueBaixo;
+
+    // ----- Período selecionado (Início e Relatórios) -----
+    private String periodo;
+    private LocalDate periodoInicio;
+    private LocalDate periodoFim;
+    private BigDecimal receitasPeriodo;
+    private BigDecimal despesasPeriodo;
+    private BigDecimal saldoPeriodo;
+    private long qtdReceitasPeriodo;
+    private long qtdDespesasPeriodo;
+    /** Mesmo cálculo no período imediatamente anterior, para a variação. */
+    private BigDecimal receitasAnterior;
+    private BigDecimal despesasAnterior;
+    private BigDecimal saldoAnterior;
+
+    private BigDecimal valorCustoEstoque;
+
+    // ----- Precisa de atenção -----
+    private List<LancamentoResponse> contasVencidas;
+    private BigDecimal totalVencido;
+    private List<LancamentoResponse> contasAVencer;
+    private BigDecimal totalAVencer;
+
+    private List<LancamentoResponse> ultimosLancamentos;
 }

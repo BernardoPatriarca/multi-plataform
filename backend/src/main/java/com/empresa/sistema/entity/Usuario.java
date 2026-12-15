@@ -38,6 +38,11 @@ public class Usuario {
     @Builder.Default
     private Boolean ativo = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @Builder.Default
+    private Papel papel = Papel.OPERADOR;
+
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
@@ -49,6 +54,9 @@ public class Usuario {
         this.dataCriacao = LocalDateTime.now();
         if (this.ativo == null) {
             this.ativo = true;
+        }
+        if (this.papel == null) {
+            this.papel = Papel.OPERADOR;
         }
     }
 

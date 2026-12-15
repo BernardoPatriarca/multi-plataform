@@ -1,186 +1,114 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import {
-  IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-  IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge, IonFab, IonFabButton,
-  IonSpinner, IonRefresher, IonRefresherContent,
-  ModalController, AlertController, ToastController
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonIcon, IonContent, IonSearchbar,
+  IonFab, IonFabButton, IonRefresher, IonRefresherContent, IonSkeletonText, ModalController
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import {
-  addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-  atOutline, mailOutline, calendarOutline, refreshOutline, peopleOutline,
-  moonOutline, sunnyOutline, logOutOutline
-} from 'ionicons/icons';
 import { Usuario } from '../../core/models/usuario.model';
 import { UsuarioService } from '../../core/services/usuario.service';
-import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 import { AuthService } from '../../core/services/auth.service';
-import { ThemeService } from '../../core/services/theme.service';
+import { AcoesService } from '../../core/services/acoes.service';
+import { MudancasService } from '../../core/services/mudancas.service';
+import { HapticsService } from '../../core/services/haptics.service';
+import { diaMes, iniciais, isoDe } from '../../core/utils/formato';
+import { UsuarioFormComponent } from './usuario-form/usuario-form.component';
 
+/** Usuários (só administrador): avatar com iniciais, papel e status. */
 @Component({
   selector: 'app-usuarios',
   standalone: true,
   templateUrl: './usuarios.page.html',
   styleUrls: ['./usuarios.page.scss'],
   imports: [
-    CommonModule, ReactiveFormsModule,
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
-    IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonBadge, IonFab, IonFabButton,
-    IonSpinner, IonRefresher, IonRefresherContent
+    CommonModule,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonIcon, IonContent, IonSearchbar,
+    IonFab, IonFabButton, IonRefresher, IonRefresherContent, IonSkeletonText
   ]
 })
-export class UsuariosPage implements OnInit {
-  authService = inject(AuthService);
-  themeService = inject(ThemeService);
+export class UsuariosPage implements OnDestroy {
   private usuarioService = inject(UsuarioService);
-  private modalController = inject(ModalController);
-  private alertController = inject(AlertController);
-  private toastController = inject(ToastController);
-  private router = inject(Router);
+  private modal = inject(ModalController);
+  private route = inject(ActivatedRoute);
+  private haptics = inject(HapticsService);
+  auth = inject(AuthService);
+  acoes = inject(AcoesService);
 
-  usuarios: Usuario[] = [];
-  loading = false;
-  page = 0;
-  size = 10;
-  totalPages = 0;
-  totalElements = 0;
+  readonly iniciais = iniciais;
 
-  searchControl = new FormControl('');
-  private searchTerms$ = new Subject<string>();
+  usuarios = signal<Usuario[]>([]);
+  carregando = signal(true);
+  termo = '';
+  pagina = 0;
+  ultimaPagina = true;
+
+  private termos = new Subject<string>();
+  private subs = new Subscription();
 
   constructor() {
-    addIcons({
-      addOutline, createOutline, trashOutline, chevronBackOutline, chevronForwardOutline,
-      atOutline, mailOutline, calendarOutline, refreshOutline, peopleOutline,
-      moonOutline, sunnyOutline, logOutOutline
-    });
+    this.subs.add(this.route.queryParamMap.subscribe((q) => {
+      this.termo = q.get('busca') ?? '';
+      this.carregar();
+    }));
+    this.subs.add(this.termos.pipe(debounceTime(300), distinctUntilChanged()).subscribe((t) => {
+      this.termo = t;
+      this.carregar();
+    }));
+    this.subs.add(inject(MudancasService).de('usuarios').subscribe(() => this.carregar()));
   }
 
-  toggleTheme(): void {
-    this.themeService.toggle();
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  iniciais(nome: string): string {
-    return nome
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((parte) => parte[0]?.toUpperCase())
-      .join('');
-  }
-
-  ngOnInit(): void {
-    this.searchTerms$.pipe(
-      debounceTime(400),
-      distinctUntilChanged()
-    ).subscribe(() => {
-      this.page = 0;
-      this.load();
-    });
-
-    this.searchControl.valueChanges.subscribe((value) => {
-      this.searchTerms$.next(value ?? '');
-    });
-
-    this.load();
-  }
-
-  load(): void {
-    this.loading = true;
-    const term = this.searchControl.value ?? '';
-
-    this.usuarioService.search(term, term, this.page, this.size).subscribe({
-      next: (result) => {
-        this.usuarios = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        this.loading = false;
+  carregar(evento?: CustomEvent, mais = false): void {
+    if (!mais) {
+      this.pagina = 0;
+      if (!evento) this.carregando.set(true);
+    }
+    // O backend busca por nome OU login com o mesmo termo.
+    this.usuarioService.search(this.termo, this.termo, this.pagina, 30).subscribe({
+      next: (p) => {
+        this.usuarios.set(mais ? [...this.usuarios(), ...p.content] : p.content);
+        this.ultimaPagina = p.last;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       },
       error: () => {
-        this.loading = false;
+        this.carregando.set(false);
+        (evento?.target as HTMLIonRefresherElement | undefined)?.complete();
       }
     });
   }
 
-  refresh(event: CustomEvent): void {
-    this.page = 0;
-    this.usuarioService.search(this.searchControl.value ?? '', this.searchControl.value ?? '', this.page, this.size).subscribe({
-      next: (result) => {
-        this.usuarios = result.content;
-        this.totalPages = result.totalPages;
-        this.totalElements = result.totalElements;
-        (event.target as HTMLIonRefresherElement).complete();
-      },
-      error: () => (event.target as HTMLIonRefresherElement).complete()
-    });
+  carregarMais(): void {
+    this.pagina++;
+    this.carregar(undefined, true);
   }
 
-  nextPage(): void {
-    if (this.page + 1 < this.totalPages) {
-      this.page++;
-      this.load();
-    }
+  buscar(t: string | null | undefined): void {
+    this.termos.next((t ?? '').trim());
   }
 
-  prevPage(): void {
-    if (this.page > 0) {
-      this.page--;
-      this.load();
-    }
+  desde(u: Usuario): string {
+    return diaMes(isoDe(new Date(u.dataCriacao))) + ' ' + new Date(u.dataCriacao).getFullYear();
   }
 
-  async openForm(usuario: Usuario | null): Promise<void> {
-    const modal = await this.modalController.create({
-      component: UsuarioFormComponent,
-      componentProps: { usuario }
-    });
-
-    await modal.present();
-
-    const { role } = await modal.onWillDismiss();
+  async abrir(usuario: Usuario | null = null): Promise<void> {
+    const m = await this.modal.create({ component: UsuarioFormComponent, componentProps: { usuario } });
+    await m.present();
+    const { data, role } = await m.onWillDismiss();
     if (role === 'saved') {
-      this.load();
+      this.haptics.sucesso();
+      this.acoes.aviso(usuario ? 'Usuário atualizado.' : 'Usuário criado.');
+      if (data && (data as Usuario).id === this.auth.currentUser()?.id) this.auth.updateStoredUser(data as Usuario);
     }
   }
 
-  async confirmDelete(usuario: Usuario): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'Excluir usuario',
-      message: `Tem certeza que deseja excluir "${usuario.nome}"? Esta acao nao pode ser desfeita.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Excluir',
-          role: 'destructive',
-          handler: () => this.delete(usuario)
-        }
-      ]
-    });
-
-    await alert.present();
+  async excluir(u: Usuario, evento: Event): Promise<void> {
+    evento.stopPropagation();
+    if (!(await this.acoes.confirmar('Excluir usuário?', `${u.nome} perde o acesso ao Prumo. O histórico de atividade continua com o nome dele.`, 'Excluir'))) return;
+    this.usuarioService.delete(u.id).subscribe(() => this.acoes.aviso('Usuário excluído.'));
   }
 
-  private delete(usuario: Usuario): void {
-    this.usuarioService.delete(usuario.id).subscribe({
-      next: async () => {
-        const toast = await this.toastController.create({
-          message: 'Usuario excluido com sucesso.',
-          duration: 2500,
-          color: 'success',
-          position: 'top'
-        });
-        toast.present();
-        this.load();
-      }
-    });
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 }

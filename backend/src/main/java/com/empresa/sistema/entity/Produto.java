@@ -69,6 +69,13 @@ public class Produto {
     @Builder.Default
     private Boolean ativo = true;
 
+    /** Nome do arquivo da foto dentro de UPLOAD_DIR (nunca um caminho vindo do cliente). */
+    @Column(name = "foto_arquivo", length = 255)
+    private String fotoArquivo;
+
+    @Column(name = "foto_atualizada_em")
+    private LocalDateTime fotoAtualizadaEm;
+
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 

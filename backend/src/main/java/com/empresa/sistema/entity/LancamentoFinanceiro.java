@@ -55,6 +55,20 @@ public class LancamentoFinanceiro {
     @Column(columnDefinition = "TEXT")
     private String observacoes;
 
+    /** Identifica os lançamentos gerados juntos (parcelas ou mensal fixo). */
+    @Column(name = "grupo_id", length = 36)
+    private String grupoId;
+
+    @Column(name = "parcela_numero")
+    private Integer parcelaNumero;
+
+    @Column(name = "parcela_total")
+    private Integer parcelaTotal;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Recorrencia recorrencia;
+
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 

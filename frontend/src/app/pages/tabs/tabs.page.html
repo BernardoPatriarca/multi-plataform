@@ -1,24 +1,115 @@
-<ion-tabs>
-  <ion-tab-bar slot="bottom" class="app-tab-bar">
-    <ion-tab-button tab="home" href="/tabs/home">
-      <ion-icon name="home-outline"></ion-icon>
-      <ion-label>Inicio</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="financeiro" href="/tabs/financeiro">
-      <ion-icon name="wallet-outline"></ion-icon>
-      <ion-label>Financeiro</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="estoque" href="/tabs/estoque">
-      <ion-icon name="cube-outline"></ion-icon>
-      <ion-label>Estoque</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="relatorios" href="/tabs/relatorios">
-      <ion-icon name="bar-chart-outline"></ion-icon>
-      <ion-label>Relatorios</ion-label>
-    </ion-tab-button>
-    <ion-tab-button tab="usuarios" href="/tabs/usuarios">
-      <ion-icon name="people-outline"></ion-icon>
-      <ion-label>Usuarios</ion-label>
-    </ion-tab-button>
-  </ion-tab-bar>
-</ion-tabs>
+<ion-split-pane contentId="principal" when="(min-width: 992px)">
+  <!-- Menu lateral: só aparece fixo no web largo; no celular a navegação é pelas abas. -->
+  <ion-menu contentId="principal" menuId="principal" class="menu-prumo" [swipeGesture]="false">
+    <ion-content>
+      <nav class="menu" aria-label="Navegação principal">
+        <a class="menu-marca" routerLink="/tabs/home" aria-label="Prumo, ir para o Início">
+          <img src="assets/brand/prumo-assinatura-branca.svg" alt="Prumo" />
+        </a>
+
+        <ul class="menu-lista">
+          <li *ngFor="let link of linksVisiveis()">
+            <a class="menu-link" [routerLink]="link.rota" routerLinkActive="ativo"
+               [routerLinkActiveOptions]="{ exact: !!link.exato }" ariaCurrentWhenActive="page">
+              <ion-icon [name]="link.icone" aria-hidden="true"></ion-icon>
+              <span>{{ link.rotulo }}</span>
+              <span class="menu-badge" *ngIf="link.badge && link.badge() > 0"
+                    [attr.aria-label]="link.badge() + ' contas vencidas'">{{ link.badge() }}</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="menu-secao">Atalhos</p>
+        <ul class="menu-lista">
+          <li>
+            <button type="button" class="menu-link" (click)="acoes.escanear()">
+              <ion-icon name="prumo-escanear" aria-hidden="true"></ion-icon>
+              <span>Escanear produto</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="menu-link" (click)="acoes.exportar()">
+              <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+              <span>Exportar relatório</span>
+            </button>
+          </li>
+          <li>
+            <a class="menu-link" routerLink="/tabs/mais/configuracoes" routerLinkActive="ativo">
+              <ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
+              <span>Configurações</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="menu-usuario">
+          <span class="menu-avatar" aria-hidden="true">{{ iniciaisUsuario() }}</span>
+          <div class="menu-usuario-texto">
+            <strong>{{ auth.currentUser()?.nome }}</strong>
+            <small>{{ papelUsuario() }}</small>
+          </div>
+          <button type="button" class="menu-sair" (click)="sair()" aria-label="Sair">
+            <ion-icon name="log-out-outline"></ion-icon>
+          </button>
+        </div>
+      </nav>
+    </ion-content>
+  </ion-menu>
+
+  <div class="ion-page" id="principal">
+    <header class="topo so-web">
+      <button type="button" class="busca-gatilho" (click)="acoes.buscar()" aria-label="Buscar produtos, lançamentos ou usuários">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <span>Buscar produtos, lançamentos ou usuários</span>
+        <kbd>{{ atalhoBusca }}</kbd>
+      </button>
+      <div class="topo-acoes">
+        <button type="button" class="botao-icone" (click)="theme.toggle()"
+                [attr.aria-label]="theme.isDark() ? 'Usar tema claro' : 'Usar tema escuro'">
+          <ion-icon [name]="theme.isDark() ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+        </button>
+        <button type="button" class="botao-icone" (click)="acoes.notificacoes()"
+                [attr.aria-label]="'Notificações' + (notificacoes.naoLidas() ? ', ' + notificacoes.naoLidas() + ' não lidas' : '')">
+          <ion-icon name="notifications-outline"></ion-icon>
+          <span class="ponto" *ngIf="notificacoes.naoLidas() > 0"></span>
+        </button>
+        <ion-button (click)="acoes.novoLancamento()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>
+          Novo lançamento
+        </ion-button>
+      </div>
+    </header>
+
+    <div class="banner-offline" *ngIf="!network.online()" role="status">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      Sem conexão. Mostrando os últimos dados salvos.
+    </div>
+
+    <div class="corpo">
+      <ion-tabs>
+        <ion-tab-bar slot="bottom" class="abas">
+          <ion-tab-button tab="home">
+            <ion-icon name="home-outline"></ion-icon>
+            <ion-label>Início</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="financeiro">
+            <ion-icon name="wallet-outline"></ion-icon>
+            <ion-label>Financeiro</ion-label>
+            <span class="aba-badge" *ngIf="notificacoes.vencidas() > 0" aria-hidden="true">{{ notificacoes.vencidas() }}</span>
+          </ion-tab-button>
+          <ion-tab-button tab="estoque">
+            <ion-icon name="cube-outline"></ion-icon>
+            <ion-label>Estoque</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="relatorios">
+            <ion-icon name="bar-chart-outline"></ion-icon>
+            <ion-label>Relatórios</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="mais">
+            <ion-icon name="ellipsis-horizontal"></ion-icon>
+            <ion-label>Mais</ion-label>
+          </ion-tab-button>
+        </ion-tab-bar>
+      </ion-tabs>
+    </div>
+  </div>
+</ion-split-pane>

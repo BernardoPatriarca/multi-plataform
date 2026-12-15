@@ -1,0 +1,58 @@
+<ion-header class="ion-no-border so-mobile">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/home" text="" aria-label="Voltar"></ion-back-button></ion-buttons>
+    <ion-title>Histórico de atividade</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="pagina">
+    <header class="cabecalho-pagina so-web">
+      <div>
+        <h1>Histórico de atividade</h1>
+        <p>Quem criou, editou, excluiu, pagou ou movimentou o quê.</p>
+      </div>
+    </header>
+
+    <div class="filtros">
+      <ion-select *ngIf="auth.isAdmin()" class="filtro-select" [(ngModel)]="usuarioId" (ionChange)="carregar()"
+                  interface="popover" aria-label="Usuário" placeholder="Todos os usuários">
+        <ion-select-option [value]="0">Todos os usuários</ion-select-option>
+        <ion-select-option *ngFor="let u of usuarios()" [value]="u.id">{{ u.nome }}</ion-select-option>
+      </ion-select>
+      <label class="data">De <input type="date" [(ngModel)]="inicio" (change)="carregar()" /></label>
+      <label class="data">Até <input type="date" [(ngModel)]="fim" (change)="carregar()" /></label>
+    </div>
+
+    <div class="lista" *ngIf="carregando()">
+      <div class="esqueleto-linha" *ngFor="let i of [1, 2, 3, 4]">
+        <ion-skeleton-text animated style="width: 40px; height: 40px"></ion-skeleton-text>
+        <div style="flex: 1"><ion-skeleton-text animated style="width: 60%"></ion-skeleton-text><ion-skeleton-text animated style="width: 30%"></ion-skeleton-text></div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!carregando() && !itens().length">
+      <ion-icon name="time-outline"></ion-icon>
+      <p>Nada registrado nesse período.</p>
+    </div>
+
+    <section *ngFor="let g of grupos">
+      <h2 class="grupo-data">{{ g.rotulo }}</h2>
+      <div class="lista">
+        <div class="linha" *ngFor="let a of g.itens">
+          <span class="icone-mov" [ngClass]="icone(a).classe"><ion-icon [name]="icone(a).nome"></ion-icon></span>
+          <span class="linha-texto">
+            <span class="linha-titulo">{{ a.descricao }}</span>
+            <span class="linha-sub">{{ a.usuarioNome }} · {{ hora(a) }}</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <ion-button *ngIf="!carregando() && !ultimaPagina" expand="block" fill="clear" (click)="carregarMais()">Carregar mais</ion-button>
+  </div>
+</ion-content>

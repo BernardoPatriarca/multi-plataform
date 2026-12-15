@@ -5,7 +5,7 @@
       *ngFor="let seg of segmentos"
       class="donut-segment"
       cx="70" cy="70" [attr.r]="raio" fill="none" stroke-width="18"
-      [attr.stroke]="seg.cor"
+      [style.stroke]="seg.cor"
       [attr.stroke-dasharray]="seg.dasharray"
       [attr.stroke-dashoffset]="seg.dashoffset"
     >

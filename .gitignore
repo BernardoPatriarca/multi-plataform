@@ -60,3 +60,6 @@ backend/src/main/resources/application-local.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Fotos enviadas pelo app (UPLOAD_DIR)
+backend/uploads/

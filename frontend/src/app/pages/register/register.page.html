@@ -1,62 +1,61 @@
-<ion-content class="auth-page" [fullscreen]="true">
-  <div class="auth-wrapper">
-    <ion-card class="auth-card">
-      <ion-card-content>
-        <div class="brand">
-          <div class="brand-logo">
-            <ion-icon name="person-add-outline"></ion-icon>
-          </div>
-          <h1 class="brand-title">Criar conta</h1>
-          <p class="brand-subtitle">Preencha os dados para se cadastrar</p>
+<ion-content class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <img class="brand-signature logo-tema-claro" src="assets/brand/prumo-assinatura.svg" alt="Prumo" />
+      <img class="brand-signature logo-tema-escuro" src="assets/brand/prumo-assinatura-branca.svg" alt="Prumo" />
+
+      <h1 class="auth-titulo">Criar conta</h1>
+      <p class="auth-sub">A primeira conta criada vira a administradora do Prumo.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="auth-rotulo" for="nome">Nome completo</label>
+        <div class="auth-campo" [class.invalido]="f.nome.touched && f.nome.invalid">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+          <input id="nome" formControlName="nome" type="text" autocomplete="name" />
+        </div>
+        <div class="form-error" *ngIf="f.nome.touched && f.nome.invalid">Informe o nome.</div>
+
+        <label class="auth-rotulo" for="login">Login</label>
+        <div class="auth-campo" [class.invalido]="f.login.touched && f.login.invalid">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+          <input id="login" formControlName="login" type="text" autocomplete="username" autocapitalize="none" />
+        </div>
+        <div class="form-error" *ngIf="f.login.touched && f.login.invalid">Informe o login.</div>
+
+        <label class="auth-rotulo" for="email">E-mail (opcional)</label>
+        <div class="auth-campo" [class.invalido]="f.email.touched && f.email.invalid">
+          <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+          <input id="email" formControlName="email" type="email" autocomplete="email" />
+        </div>
+        <div class="form-error" *ngIf="f.email.touched && f.email.invalid">E-mail inválido.</div>
+
+        <label class="auth-rotulo" for="senha">Senha</label>
+        <div class="auth-campo" [class.invalido]="f.password.touched && f.password.invalid">
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <input id="senha" formControlName="password" [type]="mostrarSenha ? 'text' : 'password'" autocomplete="new-password" />
+          <button type="button" class="auth-olho" (click)="mostrarSenha = !mostrarSenha"
+                  [attr.aria-label]="mostrarSenha ? 'Esconder senha' : 'Mostrar senha'" [attr.aria-pressed]="mostrarSenha">
+            <ion-icon [name]="mostrarSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <div class="form-error" *ngIf="f.password.touched && f.password.invalid">
+          A senha precisa de no mínimo 8 caracteres, com letras e números.
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <ion-item fill="outline" class="ion-margin-bottom">
-            <ion-icon name="id-card-outline" slot="start" color="medium"></ion-icon>
-            <ion-input label="Nome completo" labelPlacement="floating" formControlName="nome" type="text" autocomplete="off"></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.nome.touched && f.nome.invalid">Informe o nome.</div>
+        <label class="auth-rotulo" for="confirmar">Confirmar senha</label>
+        <div class="auth-campo" [class.invalido]="f.confirmPassword.touched && form.errors?.['passwordMismatch']">
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <input id="confirmar" formControlName="confirmPassword" [type]="mostrarSenha ? 'text' : 'password'" autocomplete="new-password" />
+        </div>
+        <div class="form-error" *ngIf="f.confirmPassword.touched && form.errors?.['passwordMismatch']">As senhas não coincidem.</div>
 
-          <ion-item fill="outline" class="ion-margin-top">
-            <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
-            <ion-input label="Login" labelPlacement="floating" formControlName="login" type="text" autocomplete="off"></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.login.touched && f.login.invalid">Informe o login.</div>
+        <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="loading">
+          <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
+          Criar conta
+        </ion-button>
+      </form>
 
-          <ion-item fill="outline" class="ion-margin-top">
-            <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
-            <ion-input label="Email" labelPlacement="floating" formControlName="email" type="email" autocomplete="off"></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.email.touched && f.email.invalid">Email invalido.</div>
-
-          <ion-item fill="outline" class="ion-margin-top">
-            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
-            <ion-input label="Senha" labelPlacement="floating" formControlName="password" type="password" autocomplete="new-password"></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.password.touched && f.password.invalid">
-            Senha deve ter no minimo 8 caracteres, com letras e numeros.
-          </div>
-
-          <ion-item fill="outline" class="ion-margin-top">
-            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
-            <ion-input label="Confirmar senha" labelPlacement="floating" formControlName="confirmPassword" type="password" autocomplete="new-password"></ion-input>
-          </ion-item>
-          <div class="form-error" *ngIf="f.confirmPassword.touched && form.errors?.['passwordMismatch']">
-            As senhas nao coincidem.
-          </div>
-
-          <ion-button expand="block" type="submit" class="ion-margin-top submit-btn" [disabled]="loading">
-            <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
-            <ion-icon *ngIf="!loading" name="person-add-outline" slot="start"></ion-icon>
-            Criar conta
-          </ion-button>
-
-          <p class="ion-text-center ion-margin-top switch-link">
-            Ja tem conta?
-            <a routerLink="/login">Entrar</a>
-          </p>
-        </form>
-      </ion-card-content>
-    </ion-card>
-  </div>
+      <p class="auth-rodape">Já tem conta? <a routerLink="/login">Entrar</a></p>
+    </div>
+  </main>
 </ion-content>

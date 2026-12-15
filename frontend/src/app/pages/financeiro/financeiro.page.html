@@ -1,136 +1,184 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="hero-toolbar">
+<ion-header class="ion-no-border so-mobile">
+  <ion-toolbar>
     <ion-title>Financeiro</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="toggleTheme()">
-        <ion-icon [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'" slot="icon-only"></ion-icon>
-      </ion-button>
-      <ion-button (click)="logout()">
-        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      <ion-button (click)="buscaAberta.set(!buscaAberta())" [attr.aria-label]="buscaAberta() ? 'Fechar busca' : 'Buscar lançamentos'">
+        <ion-icon slot="icon-only" [name]="buscaAberta() ? 'close-outline' : 'search-outline'"></ion-icon>
       </ion-button>
     </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="buscaAberta()">
+    <ion-searchbar placeholder="Buscar por descrição" [debounce]="0" (ionInput)="buscar($event.detail.value)"
+                   aria-label="Buscar por descrição"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($any($event))">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="resumo-row" *ngIf="resumo">
-    <div class="resumo-card receita">
-      <ion-icon name="trending-up-outline"></ion-icon>
+  <div class="pagina">
+    <header class="cabecalho-pagina so-web">
       <div>
-        <p>Receitas</p>
-        <h3>{{ formatarMoeda(resumo.totalReceitas) }}</h3>
+        <h1>Financeiro</h1>
+        <p>Contas a pagar e a receber, por vencimento.</p>
+      </div>
+      <div class="acoes">
+        <ion-button class="botao-secundario" (click)="acoes.exportar('financeiro')">
+          <ion-icon name="prumo-exportar" slot="start"></ion-icon>Exportar
+        </ion-button>
+        <ion-button (click)="novo()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>Novo lançamento
+        </ion-button>
+      </div>
+    </header>
+
+    <!-- Filtro vindo do Início / sino -->
+    <div class="filtro-ativo" *ngIf="situacao()">
+      <span>{{ tituloSituacao() }}</span>
+      <button type="button" (click)="limparSituacao()" aria-label="Voltar para o mês">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <ng-container *ngIf="!situacao()">
+      <nav class="mes-nav" aria-label="Mês">
+        <button type="button" class="botao-icone" (click)="mudarMes(-1)" aria-label="Mês anterior">
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+        <strong aria-live="polite">{{ tituloMes() }}</strong>
+        <button type="button" class="botao-icone" (click)="mudarMes(1)" aria-label="Próximo mês">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+      </nav>
+
+      <div class="resumo card" *ngIf="resumo() as r">
+        <div><small>Entradas</small><strong class="receita"><span class="so-mobile">{{ compacto(r.totalReceitas) }}</span><span class="so-web">{{ brl(r.totalReceitas) }}</span></strong></div>
+        <div><small>Saídas</small><strong><span class="so-mobile">{{ compacto(r.totalDespesas) }}</span><span class="so-web">{{ brl(r.totalDespesas) }}</span></strong></div>
+        <div><small>Saldo</small><strong [class.saldo-neg]="r.saldo < 0" class="saldo"><span class="so-mobile">{{ compacto(r.saldo) }}</span><span class="so-web">{{ brl(r.saldo) }}</span></strong></div>
+      </div>
+    </ng-container>
+
+    <div class="filtros">
+      <ion-segment [value]="tipo()" (ionChange)="mudarTipo($event.detail.value)" aria-label="Tipo">
+        <ion-segment-button value=""><ion-label>Tudo</ion-label></ion-segment-button>
+        <ion-segment-button value="RECEITA"><ion-label>Receitas</ion-label></ion-segment-button>
+        <ion-segment-button value="DESPESA"><ion-label>Despesas</ion-label></ion-segment-button>
+      </ion-segment>
+      <ion-searchbar class="so-web" placeholder="Buscar por descrição" [debounce]="0"
+                     (ionInput)="buscar($event.detail.value)" aria-label="Buscar por descrição"></ion-searchbar>
+      <ion-select class="filtro-select so-web" *ngIf="!situacao()" [value]="status()" (ionChange)="mudarStatus($event.detail.value)"
+                  interface="popover" aria-label="Status" placeholder="Todos os status">
+        <ion-select-option value="">Todos os status</ion-select-option>
+        <ion-select-option *ngFor="let s of statusOpcoes" [value]="s.value">{{ s.label }}</ion-select-option>
+      </ion-select>
+    </div>
+
+    <!-- Esqueleto -->
+    <div class="lista" *ngIf="carregando()">
+      <div class="esqueleto-linha" *ngFor="let i of [1, 2, 3, 4, 5]">
+        <ion-skeleton-text animated style="width: 40px; height: 40px"></ion-skeleton-text>
+        <div style="flex: 1">
+          <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
+        </div>
       </div>
     </div>
-    <div class="resumo-card despesa">
-      <ion-icon name="trending-down-outline"></ion-icon>
-      <div>
-        <p>Despesas</p>
-        <h3>{{ formatarMoeda(resumo.totalDespesas) }}</h3>
-      </div>
-    </div>
-    <div class="resumo-card saldo">
+
+    <div class="empty-state" *ngIf="!carregando() && !lancamentos().length">
       <ion-icon name="wallet-outline"></ion-icon>
-      <div>
-        <p>Saldo</p>
-        <h3>{{ formatarMoeda(resumo.saldo) }}</h3>
-      </div>
+      <p *ngIf="situacao() === 'vencidos'">Nenhuma conta vencida. Tudo em dia.</p>
+      <p *ngIf="situacao() === 'a-vencer'">Nenhuma conta vence nos próximos 7 dias.</p>
+      <p *ngIf="!situacao()">Nenhum lançamento em {{ tituloMes() }}{{ termo() ? ' para “' + termo() + '”' : '' }}.
+        Registre vendas, compras e contas fixas para acompanhar o saldo.</p>
+      <ion-button (click)="novo()">Novo lançamento</ion-button>
     </div>
-  </div>
 
-  <ion-segment [value]="filtroTipo" (ionChange)="filtrarTipo($event.detail.value)" class="tipo-filter">
-    <ion-segment-button value="">
-      <ion-label>Todos</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="RECEITA">
-      <ion-label>Receitas</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="DESPESA">
-      <ion-label>Despesas</ion-label>
-    </ion-segment-button>
-  </ion-segment>
-
-  <ion-searchbar
-    [formControl]="searchControl"
-    placeholder="Buscar por descricao ou categoria"
-    debounce="0"
-    class="local-searchbar"
-  ></ion-searchbar>
-
-  <div class="list-summary" *ngIf="!loading">
-    {{ totalElements }} {{ totalElements === 1 ? 'lancamento encontrado' : 'lancamentos encontrados' }}
-  </div>
-
-  <div class="loading-wrapper" *ngIf="loading">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
-
-  <div class="empty-state" *ngIf="!loading && lancamentos.length === 0">
-    <ion-icon name="wallet-outline"></ion-icon>
-    <p>Nenhum lancamento encontrado.</p>
-  </div>
-
-  <div class="lancamentos-grid" *ngIf="!loading && lancamentos.length > 0">
-    <div class="lancamento-card fade-in-item" *ngFor="let lancamento of lancamentos">
-      <div class="lancamento-card-top">
-        <div class="lancamento-icon" [class.despesa]="lancamento.tipo === 'DESPESA'">
-          <ion-icon [name]="lancamento.tipo === 'RECEITA' ? 'trending-up-outline' : 'trending-down-outline'"></ion-icon>
-        </div>
-        <div class="lancamento-main-info">
-          <h2>{{ lancamento.descricao }}</h2>
-          <p class="categoria-line" *ngIf="lancamento.categoria">{{ lancamento.categoria }}</p>
-        </div>
-        <div class="valor-col">
-          <span class="valor" [class.despesa]="lancamento.tipo === 'DESPESA'">
-            {{ lancamento.tipo === 'DESPESA' ? '-' : '+' }}{{ formatarMoeda(lancamento.valor) }}
-          </span>
-          <ion-badge [color]="corStatus(lancamento.status)" class="status-badge">{{ lancamento.status }}</ion-badge>
-        </div>
+    <ng-container *ngIf="!carregando() && lancamentos().length">
+      <!-- ============ Web: tabela ============ -->
+      <div class="tabela-wrap so-web">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Vencimento</th><th>Descrição</th><th>Categoria · forma</th><th>Status</th>
+              <th class="num">Valor</th><th class="acoes-celula"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clicavel" *ngFor="let l of lancamentos()" (click)="editar(l)">
+              <td class="tabular">{{ diaMes(l.dataVencimento) }}</td>
+              <td>
+                <div class="celula-principal">
+                  <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+                    <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+                  </span>
+                  <div>
+                    <strong>{{ l.descricao }}</strong>
+                    <small *ngIf="l.parcelaTotal">{{ l.recorrencia === 'MENSAL' ? 'Mensal' : 'Parcela' }} {{ l.parcelaNumero }} de {{ l.parcelaTotal }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ l.categoria || 'Sem categoria' }} · {{ formaLabel(l) }}</td>
+              <td><span class="chip" [ngClass]="classeChip(l)">{{ rotuloChip(l) }}</span></td>
+              <td class="num"><span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ l.tipo === 'RECEITA' ? '+ ' : '' }}{{ brl(l.valor) }}</span></td>
+              <td class="acoes-celula" (click)="$event.stopPropagation()">
+                <button type="button" class="botao-icone" *ngIf="podePagar(l)" (click)="pagar(l)" [attr.aria-label]="'Marcar ' + l.descricao + ' como pago'" title="Marcar como pago">
+                  <ion-icon name="checkmark-outline"></ion-icon>
+                </button>
+                <button type="button" class="botao-icone" (click)="editar(l)" [attr.aria-label]="'Editar ' + l.descricao" title="Editar">
+                  <ion-icon name="create-outline"></ion-icon>
+                </button>
+                <button type="button" class="botao-icone perigo" *ngIf="podeExcluir(l)" (click)="excluir(l)" [attr.aria-label]="'Excluir ' + l.descricao" title="Excluir">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="lancamento-card-details">
-        <div class="detail-row" *ngIf="lancamento.dataVencimento">
-          <ion-icon name="calendar-outline"></ion-icon>
-          <span>Vencimento: {{ lancamento.dataVencimento | date: 'dd/MM/yyyy' }}</span>
-        </div>
-        <div class="detail-row" *ngIf="lancamento.dataPagamento">
-          <ion-icon name="calendar-outline"></ion-icon>
-          <span>Pago em: {{ lancamento.dataPagamento | date: 'dd/MM/yyyy' }}</span>
-        </div>
-        <div class="detail-row" *ngIf="lancamento.formaPagamento">
-          <ion-icon name="card-outline"></ion-icon>
-          <span>{{ lancamento.formaPagamento }}</span>
-        </div>
+      <!-- ============ Celular: lista agrupada por data ============ -->
+      <div class="so-mobile">
+        <section *ngFor="let g of grupos()">
+          <h2 class="grupo-data">{{ g.rotulo }}</h2>
+          <ion-list class="lista" lines="full">
+            <ion-item-sliding *ngFor="let l of g.itens" #sliding>
+              <ion-item class="item-linha" button [detail]="false" (click)="editar(l, sliding)">
+                <div class="linha">
+                  <span class="icone-mov" [class.entrada]="l.tipo === 'RECEITA'" [class.saida]="l.tipo === 'DESPESA'">
+                    <ion-icon [name]="l.tipo === 'RECEITA' ? 'prumo-entrada' : 'prumo-saida'"></ion-icon>
+                  </span>
+                  <span class="linha-texto">
+                    <span class="linha-titulo">{{ l.descricao }}</span>
+                    <span class="linha-sub">{{ subtitulo(l) }}</span>
+                  </span>
+                  <span class="linha-fim">
+                    <span class="valor" [class.receita]="l.tipo === 'RECEITA'">{{ l.tipo === 'RECEITA' ? '+ ' : '' }}{{ brl(l.valor) }}</span>
+                    <span class="chip" [ngClass]="classeChip(l)">{{ rotuloChip(l) }}</span>
+                  </span>
+                </div>
+              </ion-item>
+              <ion-item-options side="end">
+                <ion-item-option *ngIf="podePagar(l)" class="opcao-pagar" (click)="pagar(l, sliding)">
+                  <ion-icon name="checkmark-outline" slot="top"></ion-icon>Marcar como pago
+                </ion-item-option>
+                <ion-item-option *ngIf="podeExcluir(l)" class="opcao-excluir" (click)="excluir(l, sliding)">
+                  <ion-icon name="trash-outline" slot="top"></ion-icon>Excluir
+                </ion-item-option>
+              </ion-item-options>
+            </ion-item-sliding>
+          </ion-list>
+        </section>
+        <p class="dica-deslizar">Deslize um lançamento para a esquerda para marcar como pago ou excluir.</p>
       </div>
 
-      <div class="lancamento-card-actions">
-        <ion-button fill="clear" size="small" (click)="openForm(lancamento)">
-          <ion-icon name="create-outline" slot="start" color="primary"></ion-icon>
-          Editar
-        </ion-button>
-        <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(lancamento)">
-          <ion-icon name="trash-outline" slot="start"></ion-icon>
-          Excluir
-        </ion-button>
-      </div>
-    </div>
+      <ion-button *ngIf="!ultimaPagina" expand="block" fill="clear" (click)="carregarMais()">Carregar mais</ion-button>
+    </ng-container>
   </div>
 
-  <div class="pagination" *ngIf="!loading && totalPages > 1">
-    <ion-button fill="clear" [disabled]="page === 0" (click)="prevPage()">
-      <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
-    </ion-button>
-    <span>Pagina {{ page + 1 }} de {{ totalPages }}</span>
-    <ion-button fill="clear" [disabled]="page + 1 >= totalPages" (click)="nextPage()">
-      <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
-    </ion-button>
-  </div>
-
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button (click)="openForm(null)" class="gradient-fab">
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="so-mobile">
+    <ion-fab-button (click)="novo()" aria-label="Novo lançamento">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

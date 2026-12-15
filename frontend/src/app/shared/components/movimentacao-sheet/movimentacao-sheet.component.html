@@ -1,0 +1,81 @@
+<div class="folha">
+  <header class="folha-topo">
+    <h2>{{ titulo }}</h2>
+    <button type="button" class="botao-icone" (click)="fechar()" aria-label="Fechar">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </header>
+
+  <div class="folha-corpo">
+    <ion-segment [value]="tipo" (ionChange)="mudarTipo($event.detail.value)" aria-label="Tipo de movimentação">
+      <ion-segment-button value="ENTRADA"><ion-label>Entrada</ion-label></ion-segment-button>
+      <ion-segment-button value="SAIDA"><ion-label>Saída</ion-label></ion-segment-button>
+      <ion-segment-button value="AJUSTE" *ngIf="auth.isAdmin()"><ion-label>Ajuste</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- Escolha do produto -->
+    <ng-container *ngIf="!produto; else produtoEscolhido">
+      <label class="campo-rotulo" for="busca-produto">Produto</label>
+      <div class="campo">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input id="busca-produto" type="search" [value]="busca" (input)="buscar($any($event.target).value)"
+               placeholder="Nome, código ou código de barras" autocomplete="off" />
+      </div>
+      <div class="lista opcoes">
+        <button type="button" class="linha clicavel" *ngFor="let p of opcoes()" (click)="escolher(p)">
+          <span class="linha-texto">
+            <span class="linha-titulo">{{ p.nome }}</span>
+            <span class="linha-sub">{{ p.codigo }} · {{ numero(p.quantidadeEstoque) }} {{ unidadeCurta(p.unidadeMedida) }} em estoque</span>
+          </span>
+          <ion-icon class="seta" name="chevron-forward-outline"></ion-icon>
+        </button>
+        <p class="vazio" *ngIf="!opcoes().length">Nenhum produto ativo encontrado.</p>
+      </div>
+    </ng-container>
+
+    <ng-template #produtoEscolhido>
+      <div class="produto-escolhido" *ngIf="produto">
+        <span class="icone-mov info"><ion-icon name="cube-outline"></ion-icon></span>
+        <div class="linha-texto">
+          <div class="linha-titulo">{{ produto.nome }}</div>
+          <div class="linha-sub">{{ produto.codigo }} · {{ numero(produto.quantidadeEstoque) }} {{ unidadeCurta(produto.unidadeMedida) }} em estoque</div>
+        </div>
+        <button type="button" class="link" (click)="trocarProduto()">Trocar</button>
+      </div>
+
+      <div class="grade">
+        <div>
+          <label class="campo-rotulo" for="qtd">{{ tipo === 'AJUSTE' ? 'Total contado' : 'Quantidade' }} ({{ unidadeCurta(produto?.unidadeMedida) }})</label>
+          <div class="campo">
+            <input id="qtd" type="number" inputmode="decimal" min="0" step="any" [(ngModel)]="quantidade"
+                   (keydown.enter)="salvar()" />
+          </div>
+        </div>
+        <div>
+          <label class="campo-rotulo" for="motivo">Motivo</label>
+          <div class="campo">
+            <select id="motivo" [(ngModel)]="motivo" [disabled]="tipo === 'AJUSTE'">
+              <option *ngFor="let m of motivos" [value]="m.value">{{ m.label }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <label class="campo-rotulo" for="obs">Observação (opcional)</label>
+      <div class="campo">
+        <input id="obs" type="text" maxlength="255" [(ngModel)]="observacao" placeholder="Ex.: fornecedor, nota fiscal, cliente" />
+      </div>
+
+      <p class="previa" *ngIf="saldoDepois !== null">
+        Estoque depois: <strong [class.negativo]="saldoDepois < 0">{{ numero(saldoDepois) }} {{ unidadeCurta(produto?.unidadeMedida) }}</strong>
+      </p>
+    </ng-template>
+
+    <p class="form-error" *ngIf="erro()" role="alert">{{ erro() }}</p>
+
+    <ion-button expand="block" (click)="salvar()" [disabled]="!produto || salvando()">
+      <ion-spinner *ngIf="salvando()" name="crescent" slot="start"></ion-spinner>
+      Registrar {{ tipo === 'ENTRADA' ? 'entrada' : tipo === 'SAIDA' ? 'saída' : 'ajuste' }}
+    </ion-button>
+  </div>
+</div>

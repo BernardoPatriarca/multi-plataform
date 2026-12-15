@@ -10,7 +10,7 @@
 }
 
 .grid-line {
-  stroke: var(--ion-color-light-shade, #e5e7eb);
+  stroke: var(--borda);
   stroke-width: 1;
   stroke-dasharray: 4 4;
 }
@@ -20,11 +20,11 @@
 }
 
 .bar.receita {
-  fill: var(--ion-color-success);
+  fill: var(--prumo-green);
 }
 
 .bar.despesa {
-  fill: var(--ion-color-danger);
+  fill: var(--prumo-blue);
 }
 
 .axis-label {
@@ -54,8 +54,8 @@
   display: inline-block;
 }
 
-.dot.receita { background: var(--ion-color-success); }
-.dot.despesa { background: var(--ion-color-danger); }
+.dot.receita { background: var(--prumo-green); }
+.dot.despesa { background: var(--prumo-blue); }
 
 .empty-chart {
   padding: 32px 16px;

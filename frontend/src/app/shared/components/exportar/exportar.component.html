@@ -1,0 +1,57 @@
+<div class="folha">
+  <header class="folha-topo">
+    <h2>Exportar relatório</h2>
+    <button type="button" class="botao-icone" (click)="fechar()" aria-label="Fechar">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </header>
+
+  <div class="folha-corpo">
+    <ion-segment [(ngModel)]="tipo" aria-label="Relatório">
+      <ion-segment-button value="financeiro"><ion-label>Financeiro</ion-label></ion-segment-button>
+      <ion-segment-button value="estoque"><ion-label>Estoque</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <ng-container *ngIf="tipo === 'financeiro'; else estoqueTpl">
+      <label class="campo-rotulo" for="periodo">Período (pelo vencimento)</label>
+      <div class="campo">
+        <select id="periodo" [(ngModel)]="periodo">
+          <option *ngFor="let p of periodos" [value]="p.value">{{ p.label }}</option>
+        </select>
+      </div>
+      <div class="grade" *ngIf="periodo === 'PERSONALIZADO'">
+        <div>
+          <label class="campo-rotulo" for="inicio">De</label>
+          <div class="campo"><input id="inicio" type="date" [(ngModel)]="inicio" /></div>
+        </div>
+        <div>
+          <label class="campo-rotulo" for="fim">Até</label>
+          <div class="campo"><input id="fim" type="date" [(ngModel)]="fim" /></div>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #estoqueTpl>
+      <p class="previa">Lista todos os produtos com estoque atual, mínimo, preços e situação.</p>
+    </ng-template>
+
+    <p class="previa">
+      {{ platform.nativo ? 'O arquivo abre na tela de compartilhar do aparelho.' : 'O arquivo é baixado pelo navegador.' }}
+      CSV abre no Excel e no Google Planilhas.
+    </p>
+
+    <p class="form-error" *ngIf="erro()" role="alert">{{ erro() }}</p>
+
+    <div class="grade">
+      <ion-button expand="block" class="botao-secundario" fill="solid" (click)="gerar('csv')" [disabled]="!!gerando()">
+        <ion-spinner *ngIf="gerando() === 'csv'" name="crescent" slot="start"></ion-spinner>
+        <ion-icon *ngIf="gerando() !== 'csv'" name="document-text-outline" slot="start"></ion-icon>
+        CSV
+      </ion-button>
+      <ion-button expand="block" (click)="gerar('pdf')" [disabled]="!!gerando()">
+        <ion-spinner *ngIf="gerando() === 'pdf'" name="crescent" slot="start"></ion-spinner>
+        <ion-icon *ngIf="gerando() !== 'pdf'" name="prumo-exportar" slot="start"></ion-icon>
+        PDF
+      </ion-button>
+    </div>
+  </div>
+</div>

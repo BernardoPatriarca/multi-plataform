@@ -1,36 +1,41 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar class="form-toolbar">
-    <ion-title>{{ isEdit ? 'Editar lancamento' : 'Novo lancamento' }}</ion-title>
+  <ion-toolbar>
+    <ion-title>{{ isEdit ? 'Editar lançamento' : 'Novo lançamento' }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="dismiss()">
+      <ion-button (click)="dismiss()" aria-label="Fechar">
         <ion-icon name="close-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding form-modal">
+  <p class="aviso info escopo" *ngIf="isEdit && lancamento?.grupoId">
+    <ion-icon name="repeat-outline" aria-hidden="true"></ion-icon>
+    <span>{{ lancamento?.recorrencia === 'MENSAL' ? 'Mensal' : 'Parcela' }} {{ lancamento?.parcelaNumero }} de {{ lancamento?.parcelaTotal }}.
+      As alterações valem para {{ textoEscopo }}<ng-container *ngIf="escopo !== 'ESTE'"> (datas e status de cada um não mudam)</ng-container>.</span>
+  </p>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <ion-segment formControlName="tipo" class="tipo-segment">
       <ion-segment-button value="RECEITA">
-        <ion-icon name="trending-up-outline"></ion-icon>
+        <ion-icon name="prumo-entrada"></ion-icon>
         <ion-label>Receita</ion-label>
       </ion-segment-button>
       <ion-segment-button value="DESPESA">
-        <ion-icon name="trending-down-outline"></ion-icon>
+        <ion-icon name="prumo-saida"></ion-icon>
         <ion-label>Despesa</ion-label>
       </ion-segment-button>
     </ion-segment>
 
-    <p class="section-label">Informacoes gerais</p>
+    <p class="section-label">Informações gerais</p>
 
     <ion-grid class="form-grid">
       <ion-row>
         <ion-col size="12">
           <ion-item fill="outline">
-            <ion-input label="Descricao" labelPlacement="floating" formControlName="descricao" type="text"></ion-input>
+            <ion-input label="Descrição" labelPlacement="floating" formControlName="descricao" type="text"></ion-input>
           </ion-item>
-          <div class="form-error" *ngIf="f.descricao.touched && f.descricao.invalid">Informe a descricao.</div>
+          <div class="form-error" *ngIf="f.descricao.touched && f.descricao.invalid">Informe a descrição.</div>
         </ion-col>
 
         <ion-col size="12" size-md="6">
@@ -47,6 +52,30 @@
       </ion-row>
     </ion-grid>
 
+    <ng-container *ngIf="!isEdit">
+      <p class="section-label">Repetir</p>
+      <ion-grid class="form-grid">
+        <ion-row>
+          <ion-col size="12" [sizeMd]="form.controls.repeticao.value === 'PARCELADO' ? 6 : 12">
+            <ion-item fill="outline">
+              <ion-select label="Repetir" labelPlacement="floating" formControlName="repeticao" interface="popover">
+                <ion-select-option value="NAO_REPETE">Não repete</ion-select-option>
+                <ion-select-option value="PARCELADO">Parcelado</ion-select-option>
+                <ion-select-option value="MENSAL">Mensal fixo (próximos 12 meses)</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6" *ngIf="form.controls.repeticao.value === 'PARCELADO'">
+            <ion-item fill="outline">
+              <ion-input label="Número de parcelas" labelPlacement="floating" formControlName="parcelas" type="number" min="2" max="48"></ion-input>
+            </ion-item>
+            <div class="form-error" *ngIf="f.parcelas.invalid">De 2 a 48 parcelas.</div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+      <p class="previa-parcelas" *ngIf="previaParcelas">{{ previaParcelas }}. Vencimentos mês a mês a partir da data de vencimento.</p>
+    </ng-container>
+
     <p class="section-label">Pagamento</p>
 
     <ion-grid class="form-grid">
@@ -54,7 +83,7 @@
         <ion-col size="12" size-md="6">
           <ion-item fill="outline">
             <ion-select label="Forma de pagamento" labelPlacement="floating" formControlName="formaPagamento" interface="popover">
-              <ion-select-option value="">Nao definida</ion-select-option>
+              <ion-select-option value="">Não definida</ion-select-option>
               <ion-select-option *ngFor="let fp of formasPagamento" [value]="fp.value">{{ fp.label }}</ion-select-option>
             </ion-select>
           </ion-item>
@@ -69,7 +98,7 @@
 
         <ion-col size="12" size-md="6">
           <ion-item fill="outline">
-            <ion-input label="Data de vencimento" labelPlacement="floating" formControlName="dataVencimento" type="date"></ion-input>
+            <ion-input [label]="!isEdit && form.controls.repeticao.value !== 'NAO_REPETE' ? 'Vencimento da 1ª' : 'Data de vencimento'" labelPlacement="floating" formControlName="dataVencimento" type="date"></ion-input>
           </ion-item>
         </ion-col>
         <ion-col size="12" size-md="6">
@@ -80,7 +109,7 @@
 
         <ion-col size="12">
           <ion-item fill="outline">
-            <ion-textarea label="Observacoes" labelPlacement="floating" formControlName="observacoes" autoGrow="true"></ion-textarea>
+            <ion-textarea label="Observações" labelPlacement="floating" formControlName="observacoes" autoGrow="true"></ion-textarea>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -88,7 +117,7 @@
 
     <p class="form-error banner" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-    <ion-button expand="block" type="submit" class="ion-margin-top submit-btn" [disabled]="loading">
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="loading">
       <ion-spinner *ngIf="loading" name="crescent" slot="start"></ion-spinner>
       <ion-icon *ngIf="!loading" name="save-outline" slot="start"></ion-icon>
       Salvar

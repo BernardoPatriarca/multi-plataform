@@ -3,14 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent,
-  IonItem, IonInput, IonToggle, IonLabel, IonSpinner, ModalController
+  IonItem, IonInput, IonToggle, IonLabel, IonSpinner, IonSelect, IonSelectOption, ModalController
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import {
-  closeOutline, saveOutline, checkmarkCircleOutline,
-  idCardOutline, mailOutline, personOutline, lockClosedOutline
-} from 'ionicons/icons';
-import { Usuario, UsuarioRequest } from '../../../core/models/usuario.model';
+import { PAPEIS, Papel, Usuario, UsuarioRequest } from '../../../core/models/usuario.model';
+import { AuthService } from '../../../core/services/auth.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 
 @Component({
@@ -21,7 +17,7 @@ import { UsuarioService } from '../../../core/services/usuario.service';
   imports: [
     CommonModule, ReactiveFormsModule,
     IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent,
-    IonItem, IonInput, IonToggle, IonLabel, IonSpinner
+    IonItem, IonInput, IonToggle, IonLabel, IonSpinner, IonSelect, IonSelectOption
   ]
 })
 export class UsuarioFormComponent implements OnInit {
@@ -31,6 +27,9 @@ export class UsuarioFormComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
   private modalController = inject(ModalController);
 
+  private auth = inject(AuthService);
+
+  readonly papeis = PAPEIS;
   loading = false;
   errorMessage = '';
 
@@ -42,18 +41,18 @@ export class UsuarioFormComponent implements OnInit {
       Validators.minLength(8),
       Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)
     ]],
-    ativo: [true]
+    ativo: [true],
+    papel: ['OPERADOR' as Papel]
   });
 
-  constructor() {
-    addIcons({
-      closeOutline, saveOutline, checkmarkCircleOutline,
-      idCardOutline, mailOutline, personOutline, lockClosedOutline
-    });
-  }
 
   get isEdit(): boolean {
     return !!this.usuario;
+  }
+
+  /** O próprio administrador não se rebaixa nem se desativa por aqui (o backend também barra o último admin). */
+  get ehVoceMesmo(): boolean {
+    return !!this.usuario && this.usuario.id === this.auth.currentUser()?.id;
   }
 
   get f() {
@@ -66,8 +65,13 @@ export class UsuarioFormComponent implements OnInit {
         nome: this.usuario.nome,
         login: this.usuario.login,
         email: this.usuario.email ?? '',
-        ativo: this.usuario.ativo
+        ativo: this.usuario.ativo,
+        papel: this.usuario.papel ?? 'OPERADOR'
       });
+      if (this.ehVoceMesmo) {
+        this.form.controls.papel.disable();
+        this.form.controls.ativo.disable();
+      }
     } else {
       this.form.controls.password.addValidators(Validators.required);
       this.form.controls.password.updateValueAndValidity();
@@ -93,6 +97,7 @@ export class UsuarioFormComponent implements OnInit {
       login: raw.login,
       email: raw.email || undefined,
       ativo: raw.ativo,
+      papel: raw.papel,
       password: raw.password || undefined
     };
 
@@ -107,7 +112,7 @@ export class UsuarioFormComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Nao foi possivel salvar o usuario.';
+        this.errorMessage = err.error?.message || 'Não foi possível salvar o usuário.';
       }
     });
   }

@@ -1,5 +1,6 @@
 package com.empresa.sistema.dto;
 
+import com.empresa.sistema.entity.Papel;
 import com.empresa.sistema.entity.Usuario;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,7 @@ public class UsuarioResponse {
     private String login;
     private String email;
     private Boolean ativo;
+    private Papel papel;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;
 
@@ -31,6 +33,7 @@ public class UsuarioResponse {
                 .login(usuario.getLogin())
                 .email(usuario.getEmail())
                 .ativo(usuario.getAtivo())
+                .papel(usuario.getPapel())
                 .dataCriacao(usuario.getDataCriacao())
                 .dataAtualizacao(usuario.getDataAtualizacao())
                 .build();

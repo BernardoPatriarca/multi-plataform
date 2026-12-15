@@ -1,5 +1,6 @@
 package com.empresa.sistema.dto;
 
+import com.empresa.sistema.entity.Papel;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -19,24 +20,27 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UsuarioRequest {
 
-    @NotBlank(message = "Nome e obrigatorio")
+    @NotBlank(message = "Nome é obrigatório")
     @Size(max = 150)
     private String nome;
 
-    @NotBlank(message = "Login e obrigatorio")
+    @NotBlank(message = "Login é obrigatório")
     @Size(max = 50)
     private String login;
 
-    @Size(min = 8, max = 100, message = "Senha deve ter no minimo 8 caracteres")
+    @Size(min = 8, max = 100, message = "Senha deve ter no mínimo 8 caracteres")
     @Pattern(
             regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
-            message = "Senha deve conter pelo menos uma letra e um numero"
+            message = "Senha deve conter pelo menos uma letra e um número"
     )
     private String password;
 
-    @Email(message = "Email invalido")
+    @Email(message = "E-mail inválido")
     @Size(max = 150)
     private String email;
 
     private Boolean ativo;
+
+    /** Só o ADMIN pode definir; vazio mantém o papel atual (ou OPERADOR na criação). */
+    private Papel papel;
 }
